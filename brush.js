@@ -1,6 +1,6 @@
 // 다듬기 붓: 입은 옷을 화면에서 문질러 당기기·밀기·매끈하게. 겹친 천은 같이 움직여서 순서가 뒤집히지 않는다
 import * as T from 'three';
-import {live,weld,normals,Grid,depth} from './fit.js?v=12.23-8';
+import {live,weld,normals,Grid,depth} from './fit.js?v=12.24-1';
 const V=()=>new T.Vector3();
 export class Brush{
  constructor(r,body,cx){this.r=r;this.body=body;this.cx=cx;this.undoL=[];this.M=[];const U=[];r.root.updateMatrixWorld(true);
