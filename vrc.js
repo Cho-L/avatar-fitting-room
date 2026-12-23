@@ -1,11 +1,12 @@
 // VRChat용: 맞춘 옷을 유니티 패키지로. 안에는 옷 파일과, 유니티에서 아바타에 입혀주는 스크립트가 들어간다.
 // 좌표는 모두 x를 뒤집은 왼손 좌표(유니티 방식)로 적는다.
 import * as T from 'three';
-import {human,twin,covered} from './fit.js?v=12.24-1';
+import {human,twin,covered} from './fit.js?v=12.24-2';
+import {toned,isToned,bake} from './lil.js?v=12.24-2';
 const V=()=>new T.Vector3(),M4=()=>new T.Matrix4(),X=new T.Matrix4().makeScale(-1,1,1),flip=m=>M4().multiplyMatrices(X,m).multiply(X);
 const nm=o=>o.userData?.originalName||o.name||'bone',nk=o=>nm(o).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g,''),pause=()=>new Promise(r=>setTimeout(r,0));
 class Out{constructor(){this.p=[]}raw(u){this.p.push(u instanceof Uint8Array?u:new Uint8Array(u.buffer,u.byteOffset,u.byteLength));return this}i(...a){return this.raw(Int32Array.from(a))}f(...a){return this.raw(Float32Array.from(a))}s(t){const u=new TextEncoder().encode(t||'');return this.i(u.length).raw(u)}m(m){const e=m.elements;return this.f(e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14])}async done(){return new Uint8Array(await new Blob(this.p).arrayBuffer())}}
-async function picture(map,see){const im=map?.image;if(!im||!(im.width>1))return null;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');if(im.data){const d=g.createImageData(im.width,im.height);d.data.set(im.data.subarray(0,d.data.length));g.putImageData(d,0,0)}else g.drawImage(im,0,0);
+async function picture(map,see,tn){const im=map?.image;if(!im||!(im.width>1))return null;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');if(im.data){const d=g.createImageData(im.width,im.height);d.data.set(im.data.subarray(0,d.data.length));g.putImageData(d,0,0)}else g.drawImage(im,0,0);bake(g,c.width,c.height,tn);
  if(!see){const d=g.getImageData(0,0,c.width,c.height);for(let i=3;i<d.data.length;i+=4)d.data[i]=255;g.putImageData(d,0,0)}const b=await new Promise(r=>c.toBlob(r,see?'image/png':'image/jpeg',.93));c.width=c.height=1;return new Uint8Array(await b.arrayBuffer())}
 export async function fitFile({avatar,outfits,body=[],title,outfit,say}){
  const b=avatar.b,hA=human(b);for(const k of['Hips','Head','LeftUpperArm','RightUpperArm','LeftUpperLeg','RightUpperLeg'])if(!b[k])throw Error('이 아바타는 사람 모양 뼈대를 다 찾지 못해서 VRChat용으로 만들 수 없어요.');
@@ -17,7 +18,7 @@ export async function fitFile({avatar,outfits,body=[],title,outfit,say}){
  if(binds.size<5)throw Error('아바타의 뼈대 정보를 읽지 못했어요.');
  // 묶이지 않은 뼈는 묶인 조상(없으면 묶인 아무 뼈)을 기준으로 계산한다
  const some=[...binds.keys()][0];L.forEach((x,i)=>{let B=binds.get(i);if(!B){let p=x.par;while(p>=0&&!binds.has(p))p=L[p].par;if(p<0)p=some;B=binds.get(p).clone().multiply(L[p].flat.clone().invert()).multiply(x.flat)}x.B=B});
- const w=new Out;w.raw(new TextEncoder().encode('FITR')).i(1).s(title).s(outfit).i(L.length);
+ const w=new Out;w.raw(new TextEncoder().encode('FITR')).i(2).s(title).s(outfit).i(L.length);
  for(const x of L){const F=x.flat.clone().invert();w.s(nm(x.o)).i(x.par);const p=V().setFromMatrixPosition(x.B);w.f(-p.x,p.y,p.z).m(flip(x.B.clone().multiply(F)));const R=x.B.clone().multiply(F).multiply(x.o.matrixWorld).multiply(x.B.clone().invert()),I=M4().elements,turned=bent.length&&R.elements.some((v,i)=>Math.abs(v-I[i])>1e-3*(i>11?Math.max(1,p.length()):1));w.i(turned?1:0);if(turned)w.m(flip(R))}
  // ---- 옷 뼈 → 아바타 뼈, 옷에만 있는 뼈는 새로
  const all=[];for(const r of outfits)for(const m of r.meshes)if(m.visible)all.push([r,m]);
@@ -37,7 +38,7 @@ export async function fitFile({avatar,outfits,body=[],title,outfit,say}){
  w.i(cuts.length);for(const[n,P]of cuts)w.s(n).i(P.length/3).raw(Float32Array.from(P));
  // ---- 재질: 원래 유니티 재질의 번호(guid)를 적고, 없을 때만 이미지를 넣는다
  const mats=[],mi=new Map;for(const[r,m]of all)for(const q of m.userData.slots){const x=m.userData.mats[q];if(x?.isMaterial&&!mi.has(x)){mi.set(x,mats.length);mats.push([r,x])}}
- w.i(mats.length);let linked=0;for(const[r,x]of mats){const g=[...r.mat].find(([,e])=>e.m===x)?.[0]||'',guid=/^[0-9a-f]{32}$/.test(g)?g:'',see=x.transparent,cut=!see&&x.alphaTest>0,c=x.color.clone().convertLinearToSRGB();if(guid)linked++;const pic=guid?null:await picture(x.map,see||cut);w.s(x.name||'material').s(guid).f(c.r,c.g,c.b,see?x.opacity:1).i(see?2:cut?1:0).f(x.alphaTest||.5).i(see||cut?1:0).i(pic?pic.length:0);if(pic)w.raw(pic)}
+ w.i(mats.length);let linked=0;for(const[r,x]of mats){const g=[...r.mat].find(([,e])=>e.m===x)?.[0]||'',guid=/^[0-9a-f]{32}$/.test(g)?g:'',see=x.transparent,cut=!see&&x.alphaTest>0,c=x.color.clone().convertLinearToSRGB();if(guid)linked++;const tn=x.userData.U?.tone?.value.toArray()||[0,1,1],pic=guid?null:await picture(x.map,see||cut,tn);if(!guid&&!pic&&isToned(tn))c.setRGB(...toned(x.color.r,x.color.g,x.color.b,tn)).convertLinearToSRGB();w.s(x.name||'material').s(guid).f(c.r,c.g,c.b,see?x.opacity:1).i(see?2:cut?1:0).f(x.alphaTest||.5).i(see||cut?1:0).i(pic?pic.length:0);if(pic)w.raw(pic);w.f(...(guid?tn:[0,1,1]))}
  // ---- 메쉬
  let tris=0,done=0;const parts=[];for(const[r,m]of all){say(`VRChat용으로 만드는 중… ${Math.round(done++/all.length*95)}%`);await pause();
   const g=m.geometry,n=g.attributes.position.count,po=g.attributes.position,no=g.attributes.normal,uv=g.attributes.uv,I=g.attributes.skinIndex,W=g.attributes.skinWeight,sk=m.isSkinnedMesh,up=!!(m.userData.mats||[]).find(x=>x?.map&&x.map.repeat.y<0)||!r.isG,me=m.matrixWorld.elements,MA=g.morphAttributes.position||[],inf=m.morphTargetInfluences||[];
