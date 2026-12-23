@@ -1,7 +1,7 @@
 // 압축 파일·유니티 패키지·이미지 읽기. 전부 브라우저 안에서만 처리한다.
 import * as T from 'three';
 import {TGALoader} from 'three/addons/loaders/TGALoader.js';
-const WANT=/\.(zip|unitypackage|fbx|vrm|glb|png|jpe?g|webp|bmp|psd|tga|mat|prefab)$/i;
+const WANT=/\.(zip|unitypackage|fbx|vrm|glb|png|jpe?g|webp|bmp|psd|tga|mat|prefab|unity)$/i,TXT=/\.(mat|prefab|unity)$/i;
 export const IMG=/^(png|jpe?g|webp|bmp|psd|tga)$/,MODEL=/^(fbx|vrm|glb)$/;
 export const base=p=>p.split(/[\\/]/).pop(),ext=p=>(p.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||'',stem=p=>base(p).replace(/\.\w+$/,'');
 export const text=u=>new TextDecoder().decode(u),size=x=>x.data.size??x.data.length;
@@ -26,9 +26,9 @@ async function unpack(blob,out,tick){
  const rd=blob.stream().pipeThrough(new TransformStream({transform(c,k){got+=c.length;const q=Math.round(got/blob.size*100);if(q>=last+5){last=q;tick(q)}k.enqueue(c)}})).pipeThrough(new DecompressionStream('gzip')).getReader();
  const take=async n=>{const o=new Uint8Array(n);let k=0;while(k<n){if(off>=buf.length){const c=await rd.read();if(c.done)return null;buf=c.value;off=0}const m=Math.min(n-k,buf.length-off);o.set(buf.subarray(off,off+m),k);k+=m;off+=m}return o},m={};
  for(;;){const h=await take(512);if(!h||!h[0])break;const f=(a,n)=>text(h.subarray(a,a+n)).replace(/\0.*$/s,''),z=parseInt(f(124,12).trim(),8)||0,d=z?await take(Math.ceil(z/512)*512):h.subarray(0,0),[g,k]=f(0,100).replace(/^\.\//,'').split('/');if(!d)break;if(!k||!z)continue;const o=m[g]??={},u=d.subarray(0,z);
-  if(k==='asset')o.asset=o.name&&!WANT.test(o.name)?null:z<4e5?u.slice():new Blob([u]);else if(k==='asset.meta')o.meta=text(u);else if(k==='pathname'){o.name=text(u).split('\n')[0].trim();if(!WANT.test(o.name))o.asset=null}}
- for(const g in m)if(m[g].name&&m[g].asset)out.push({name:m[g].name,data:m[g].asset,guid:g,meta:m[g].meta})}
-async function collect(name,blob,out,tick){const e=ext(name);if(e==='zip')await unzip(blob,(n,b)=>collect(n,b,out,tick));else if(e==='unitypackage')await unpack(blob,out,tick);else if(WANT.test(name))out.push({name,data:e==='mat'||e==='prefab'?await bytes(blob):blob})}
+  if(k==='asset')o.asset=o.name&&!WANT.test(o.name)?null:z<4e5||TXT.test(o.name||'')?u.slice():new Blob([u]);else if(k==='preview.png')o.prev=u.slice();else if(k==='asset.meta')o.meta=text(u);else if(k==='pathname'){o.name=text(u).split('\n')[0].trim();if(!WANT.test(o.name))o.asset=null}}
+ for(const g in m){const o=m[g];if(!o.name||!o.asset)continue;/* 이름보다 내용이 먼저 온 큰 프리팹 */if(TXT.test(o.name)&&o.asset instanceof Blob)o.asset=await bytes(o.asset);out.push({name:o.name,data:o.asset,guid:g,meta:o.meta,...(o.prev&&/\.prefab$/i.test(o.name)?{prev:o.prev}:{})})}}
+async function collect(name,blob,out,tick){const e=ext(name);if(e==='zip')await unzip(blob,(n,b)=>collect(n,b,out,tick));else if(e==='unitypackage')await unpack(blob,out,tick);else if(WANT.test(name))out.push({name,data:TXT.test(name)?await bytes(blob):blob})}
 export async function readAll(list,tick){skipped.clear();const out=[];for(const f of list){const q=f.name.match(SKIP);if(q)skipped.add(q[1].toLowerCase())}for(const f of list)await collect(f.name,f,out,tick);
  const G=new Set(out.filter(x=>x.guid).map(x=>base(x.name)+size(x))),seen=new Set();
  return out.filter(x=>{if(x.guid)return !seen.has(x.guid)&&seen.add(x.guid);return !G.has(base(x.name)+size(x))})}
