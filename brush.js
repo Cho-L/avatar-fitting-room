@@ -1,6 +1,6 @@
 // 다듬기 붓: 입은 옷을 화면에서 문질러 당기기·밀기·매끈하게. 겹친 천은 같이 움직여서 순서가 뒤집히지 않는다
 import * as T from 'three';
-import {live,weld,normals,Grid,depth} from './fit.js?v=12.24-2';
+import {live,weld,normals,Grid,depth} from './fit.js?v=12.24-3';
 const V=()=>new T.Vector3();
 export class Brush{
  constructor(r,body,cx){this.r=r;this.body=body;this.cx=cx;this.undoL=[];this.M=[];const U=[];r.root.updateMatrixWorld(true);
@@ -22,6 +22,26 @@ export class Brush{
   const P=this.P,F=this.F,ox=ray.origin.x,oy=ray.origin.y,oz=ray.origin.z,dx=ray.direction.x,dy=ray.direction.y,dz=ray.direction.z;let best=far,at=-1;
   for(let t=0;t<F.length;t+=3){const a=F[t]*3,b=F[t+1]*3,c=F[t+2]*3,ax=P[a],ay=P[a+1],az=P[a+2],ux=P[b]-ax,uy=P[b+1]-ay,uz=P[b+2]-az,vx=P[c]-ax,vy=P[c+1]-ay,vz=P[c+2]-az,px=dy*vz-dz*vy,py=dz*vx-dx*vz,pz=dx*vy-dy*vx,D=ux*px+uy*py+uz*pz;if(D>-1e-14&&D<1e-14)continue;const sx=ox-ax,sy=oy-ay,sz=oz-az,u=(sx*px+sy*py+sz*pz)/D;if(u<0||u>1)continue;const qx=sy*uz-sz*uy,qy=sz*ux-sx*uz,qz=sx*uy-sy*ux,v=(dx*qx+dy*qy+dz*qz)/D;if(v<0||u+v>1)continue;const k=(vx*qx+vy*qy+vz*qz)/D;if(k>near&&k<best){best=k;at=t}}
   this.face=at<0?null:[F[at],F[at+1],F[at+2]];return at<0?null:new T.Vector3(ox+dx*best,oy+dy*best,oz+dz*best)}
+ // ---- 품, 기장, 소매. 팔을 벌리고 선 자세에서 팔 옷은 팔 둘레로, 몸 옷은 몸통 둘레로, 다리 옷은 다리 둘레로 늘리고 줄인다
+ parts(){if(this.pt)return this.pt;const b=this.r.b,at=o=>V().setFromMatrixPosition(o.matrixWorld),K=this.P0.length/3,W=new Float32Array(K*6),name=new Map,kinds=[['LeftUpperArm',0],['RightUpperArm',1],['LeftUpperLeg',2],['RightUpperLeg',3],['LeftHand',4],['RightHand',4],['LeftFoot',5],['RightFoot',5],['Head',5]],put=(o,k)=>{name.set(o,k);for(const c of o.children)if(!c.isMesh)put(c,kinds.find(([n])=>b[n]===c)?.[1]??k)};for(const[n,k]of kinds)if(b[n]&&!name.has(b[n]))put(b[n],k);
+  for(const q of this.M){const I=q.m.geometry.attributes.skinIndex,w=q.m.geometry.attributes.skinWeight;if(!q.m.isSkinnedMesh)continue;const kind=q.m.skeleton.bones.map(o=>name.get(o)??-1);for(let u=0;u<q.N;u++){const v=q.lst[q.cnt[u]];if(v===undefined)continue;for(let j=0;j<4;j++){const k=kind[I.getComponent(v,j)];if(k>=0)W[(q.at+u)*6+k]+=w.getComponent(v,j)}}}
+  const p=k=>b[k]?at(b[k]):null,J={la:p('LeftUpperArm'),ra:p('RightUpperArm'),ll:p('LeftUpperLeg'),rl:p('RightUpperLeg'),hip:p('Hips')};if(!J.la||!J.ra||!J.ll||!J.rl)return this.pt=null;const hy=(J.ll.y+J.rl.y)/2,sy=(J.la.y+J.ra.y)/2,cz=(J.ll.z+J.rl.z)/2;
+  // 조각마다: 몸통에 닿는 옷과 거기 붙은 장식만 움직인다. 신발, 양말, 팔찌는 그대로 둔다
+  const id=new Int32Array(K).fill(-1),C=[];for(let s=0;s<K;s++){if(id[s]>=0)continue;const L=[s];id[s]=C.length;for(let h=0;h<L.length;h++)for(let j=this.nc[L[h]];j<this.nc[L[h]+1];j++){const n=this.nl[j];if(id[n]<0){id[n]=C.length;L.push(n)}}const S=[0,0,0,0];let x0=9,x1=-9;for(const i of L){const w=W.subarray(i*6,i*6+6),a=w[0]+w[1],l=w[2]+w[3],f=w[4]+w[5];S[0]+=Math.max(0,1-a-l-f);S[1]+=a;S[2]+=l;S[3]+=w[5];x0=Math.min(x0,this.P0[i*3]);x1=Math.max(x1,this.P0[i*3])}const n=L.length;C.push({L,foot:S[3]/n>.05&&S[0]/n<.05,on:S[0]/n>.1||S[1]/n>.8&&x1-x0>.12&&x1-x0<.6})}
+  for(let g=0;g<3;g++){const near=new Set,key=(x,y,z)=>x*73856093^y*19349663^z*83492791,s=.012,P0=this.P0;for(const c of C)if(c.on&&!c.foot)for(const i of c.L)near.add(key(Math.floor(P0[i*3]/s),Math.floor(P0[i*3+1]/s),Math.floor(P0[i*3+2]/s)));let more=false;for(const c of C)if(!c.on&&!c.foot){let hit=0;for(const i of c.L){const x=Math.floor(P0[i*3]/s),y=Math.floor(P0[i*3+1]/s),z=Math.floor(P0[i*3+2]/s);o:for(let a=-1;a<2;a++)for(let d=-1;d<2;d++)for(let e=-1;e<2;e++)if(near.has(key(x+a,y+d,z+e))){hit++;break o}if(hit>c.L.length*.15)break}if(hit>c.L.length*.15)c.on=more=true}if(!more)break}
+  const still=new Uint8Array(K);for(const c of C)if(!c.on||c.foot)for(const i of c.L)still[i]=1;
+  // 옷마다 기장이 시작되는 높이: 엉덩이 아래로 내려오는 옷은 허리, 짧은 윗옷은 가슴
+  const from=this.M.map(q=>{let lo=9;for(let u=0;u<q.N;u++){const i=q.at+u;if(!still[i]&&W[i*6]+W[i*6+1]+W[i*6+4]+W[i*6+5]<.3)lo=Math.min(lo,this.P0[i*3+1])}return lo<hy-.04?hy+(sy-hy)*.18:hy+(sy-hy)*.62});return this.pt={W,J,still,hy,sy,cz,from}}
+ field({g=0,l=0,s=0}){const T=this.parts(),P=this.P0,D=new Float32Array(P.length);if(!T)return D;const{W,J}=T;for(let i=0;i<P.length/3;i++){if(T.still[i])continue;const w=W.subarray(i*6,i*6+6),x=P[i*3],y=P[i*3+1],z=P[i*3+2],arm=Math.min(1,w[0]+w[1]),leg=Math.min(1,w[2]+w[3]),end=Math.min(1,w[4]+w[5]),body=Math.max(0,1-arm-leg-end);let dx=0,dy=0,dz=0;
+   for(const[k,j]of[[0,J.la],[1,J.ra]])if(w[k]>0){dy+=w[k]*(y-j.y)*g;dz+=w[k]*(z-j.z)*g;const out=x-j.x,side=Math.sign(j.x-this.cx);if(out*side>0)dx+=w[k]*out*s}
+   for(const[k,j]of[[2,J.ll],[3,J.rl]])if(w[k]>0){const f=y<T.hy-.02?1:.5;dx+=w[k]*((x-j.x)*f+(x-this.cx)*(1-f))*g;dz+=w[k]*(z-j.z)*g}
+   if(body>0){dx+=body*(x-this.cx)*g;dz+=body*(z-T.cz)*g}
+   const a=T.from[this.own[i]];if(y<a&&l){const v=(body+leg)*(y-a)*l;dy+=v}
+   D[i*3]=dx;D[i*3+1]=dy;D[i*3+2]=dz}return D}
+ // 줄여도 살보다 안쪽으로는 들어가지 않고, 겹쳐 입은 옷의 순서도 지킨다
+ resize(S,start){const n=this.P.length,B=this.body?.all;if(start||!this.B0){if(start)this.undoL.push({all:this.P.slice(),S:{...this.S},A:this.A?.slice()});this.B0=this.P.slice();if(this.A)for(let i=0;i<n;i++)this.B0[i]-=this.A[i];this.D0=new Float32Array(n/3).fill(-1);if(B)for(let i=0;i<n;i+=3){const d=depth(B,this.B0[i],this.B0[i+1],this.B0[i+2]);if(d)this.D0[i/3]=d[0]}}
+  const F=this.field(S),B0=this.B0,P=this.P;this.S={...S};for(let i=0;i<n;i+=3){let x=B0[i]+F[i],y=B0[i+1]+F[i+1],z=B0[i+2]+F[i+2];const d0=this.D0[i/3];if(B&&d0>0&&(F[i]||F[i+1]||F[i+2])){const w=Math.min(d0,.002+d0*.12);for(let k=0;k<2;k++){const d=depth(B,x,y,z);if(!d||d[0]>=w)break;const m=w-d[0];x+=d[1]*m;y+=d[2]*m;z+=d[3]*m}}P[i]=x;P[i+1]=y;P[i+2]=z}
+  this.A=new Float32Array(n);for(let i=0;i<n;i++)this.A[i]=P[i]-B0[i];for(let i=0;i<n/3;i++)this.write(i);for(const q of this.M){q.m.geometry.attributes.position.needsUpdate=true;q.dirty=true}this.shade()}
  begin(){this.grid();this.N=this.allN();this.snap=new Map}
  ring(c,rad){const L=[],P=this.P;for(let i=0;i<P.length/3;i++){const x=P[i*3]-c.x,y=P[i*3+1]-c.y,z=P[i*3+2]-c.z,d=x*x+y*y+z*z;if(d<rad*rad){const f=1-d/(rad*rad);L.push([i,f*f])}}if(!L.length&&this.face){const q=this.face,D=q.map(i=>Math.hypot(P[i*3]-c.x,P[i*3+1]-c.y,P[i*3+2]-c.z)),m=Math.min(...D);q.forEach((i,k)=>D[k]<.15&&L.push([i,.6*m/(D[k]||1e-6)]))}return L}
  dab(kind,c,rad,k,mirror){const S=[c];if(mirror&&Math.abs(c.x-this.cx)>.004)S.push(new T.Vector3(2*this.cx-c.x,c.y,c.z));const done=new Map;
@@ -36,7 +56,7 @@ export class Brush{
  add(M,i,x,y,z){const o=M.get(i);if(o){o[0]=(o[0]+x)/2;o[1]=(o[1]+y)/2;o[2]=(o[2]+z)/2}else M.set(i,[x,y,z])}
  write(i){const q=this.M[this.own[i]],u=i-q.at,a=q.m.geometry.attributes.position.array,x=this.P[i*3]-this.P0[i*3],y=this.P[i*3+1]-this.P0[i*3+1],z=this.P[i*3+2]-this.P0[i*3+2];for(let j=q.cnt[u];j<q.cnt[u+1];j++){const v=q.lst[j],e=v*9,I=q.inv;a[v*3]=q.base[v*3]+I[e]*x+I[e+3]*y+I[e+6]*z;a[v*3+1]=q.base[v*3+1]+I[e+1]*x+I[e+4]*y+I[e+7]*z;a[v*3+2]=q.base[v*3+2]+I[e+2]*x+I[e+5]*y+I[e+8]*z}}
  end(){if(this.snap?.size){this.undoL.push(this.snap);if(this.undoL.length>40)this.undoL.shift()}this.snap=null;this.shade()}
- undo(){const s=this.undoL.pop();if(!s)return false;for(const[i,p]of s){this.P.set(p,i*3);this.write(i);const q=this.M[this.own[i]];q.m.geometry.attributes.position.needsUpdate=true;q.dirty=true}this.shade();return true}
+ undo(){const s=this.undoL.pop();if(!s)return false;if(s.all){this.P.set(s.all);this.S=s.S;this.A=s.A;for(let i=0;i<this.P.length/3;i++)this.write(i);for(const q of this.M){q.m.geometry.attributes.position.needsUpdate=true;q.dirty=true}this.shade();return true}for(const[i,p]of s){this.P.set(p,i*3);this.write(i);const q=this.M[this.own[i]];q.m.geometry.attributes.position.needsUpdate=true;q.dirty=true}this.shade();return true}
  // 바뀐 면에 맞춰 음영 방향을 돌린다 (제작자가 만든 부드러운 음영은 유지)
  shade(){const a=V(),b=V(),q=new T.Quaternion,p=V();for(const M of this.M){if(!M.dirty||!M.nb)continue;const n1=normals(this.P.subarray(M.at*3,(M.at+M.N)*3),M.id,M.m.geometry.index),t=M.m.geometry.attributes.normal;for(let i=0;i<M.n;i++){const u=M.id[i]*3;a.fromArray(M.n0,u);b.fromArray(n1,u);p.fromArray(M.nb,i*3);if(a.dot(b)<.99995&&a.lengthSq()>.5&&b.lengthSq()>.5)p.applyQuaternion(q.setFromUnitVectors(a,b));t.array.set([p.x,p.y,p.z],i*3)}t.needsUpdate=true;M.dirty=false}}
  // 저장할 차이 (메쉬 번호, 정점 번호, 메쉬 좌표 이동량)
