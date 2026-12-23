@@ -96,19 +96,19 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-4';
-import {prefabs,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-4';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-4';
-import {Springs,legCaps} from './spring.js?v=12.24-4';
-import * as Shelf from './wardrobe.js?v=12.24-4';
-import * as Album from './photos.js?v=12.24-4';
-import {SETS,stageSet} from './bg.js?v=12.24-4';
-import {autofit,skin,sunk,covered,ankles,fingertips,live} from './fit.js?v=12.24-4';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.24-4';
-import {fitFile,unityPackage} from './vrc.js?v=12.24-4';
-import {measure,judge,worst,RANK} from './perf.js?v=12.24-4';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-4';
-const VER='12.24-4';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-5';
+import {prefabs,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-5';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-5';
+import {Springs,legCaps} from './spring.js?v=12.24-5';
+import * as Shelf from './wardrobe.js?v=12.24-5';
+import * as Album from './photos.js?v=12.24-5';
+import {SETS,stageSet} from './bg.js?v=12.24-5';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom} from './fit.js?v=12.24-5';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.24-5';
+import {fitFile,unityPackage} from './vrc.js?v=12.24-5';
+import {measure,judge,worst,RANK} from './perf.js?v=12.24-5';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-5';
+const VER='12.24-5';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -137,13 +137,13 @@ const ro=new ResizeObserver(()=>{const s=$('stage'),w=s.clientWidth,h=s.clientHe
 
 // ---------- 포즈: 뼈 방향만 정해서 어떤 아바타든 같은 자세 ----------
 const P={'기본':{ua:[.28,-1,-.04],la:[.16,-1,.2],uaR:[.32,-1,-.06],laR:[.12,-1,.26],ul:[.02,-1,.03],ll:[.03,-1,-.04],ulR:[.07,-1,.06],llR:[.05,-1,-.05]},'인사':{ua:[.28,-1,-.04],la:[.16,-1,.2],uaR:[.55,-.8,.25],laR:[.35,1,.35],ul:[.02,-1,.03],ll:[.03,-1,-.04],ulR:[.07,-1,.06],llR:[.05,-1,-.05]},'걷기':{ua:[.2,-1,.35],la:[.1,-.8,.6],uaR:[.22,-1,-.35],laR:[.12,-1,.05],ul:[.03,-1,-.22],ll:[0,-1,-.42],ulR:[.03,-1,.24],llR:[0,-1,.04]},'만세':{ua:[.5,1,.02],la:[.22,1,.1],ul:[.02,-1,.03],ll:[.03,-1,-.04],ulR:[.07,-1,.06],llR:[.05,-1,-.05]},'팔 벌리기':{ua:[1,-.02,0],la:[1,-.02,.02]}};
-let pose='기본';const rigs=[];
+let pose='기본',room=null;const rigs=[];
 function aim(bone,child,dir){const a=bone.getWorldPosition(v()),c=child.getWorldPosition(v()).sub(a).normalize(),q=new T.Quaternion().setFromUnitVectors(c,dir.normalize()),w=bone.getWorldQuaternion(new T.Quaternion()),p=bone.parent.getWorldQuaternion(new T.Quaternion());bone.quaternion.copy(p.invert().multiply(q.multiply(w)));bone.updateWorldMatrix(true,true)}
 function setPose(r){for(const[o,q]of r.rest)o.quaternion.copy(q);r.root.updateWorldMatrix(true,true);const d=P[pose],b=r.b;if(!d){r.spring?.rest();return}
- for(const[S,x,k]of[['Left',1,''],['Right',-1,'R']])for(const[a,c,p]of[['UpperArm','LowerArm','ua'],['LowerArm','Hand','la'],['UpperLeg','LowerLeg','ul'],['LowerLeg','Foot','ll']]){const D=d[p+k]||d[p];if(D&&b[S+a]&&b[S+c])aim(b[S+a],b[S+c],v().set(D[0]*x,D[1],D[2]))}
+ for(const[S,x,k]of[['Left',1,''],['Right',-1,'R']])for(const[a,c,p]of[['UpperArm','LowerArm','ua'],['LowerArm','Hand','la'],['UpperLeg','LowerLeg','ul'],['LowerLeg','Foot','ll']]){const D=d[p+k]||d[p];if(D&&b[S+a]&&b[S+c])aim(b[S+a],b[S+c],v().set(D[0]*x,D[1],D[2]).applyAxisAngle(v().set(0,0,1),room&&/a/.test(p)&&D[1]<0?room[S]*x:0))}
  // 소매 리본처럼 늘어진 장식은 팔을 내려도 아래로 늘어지게
  for(const[o,q]of r.hang||[]){const p=o.parent.getWorldQuaternion(new T.Quaternion());o.quaternion.copy(p.invert().multiply(q));o.updateWorldMatrix(false,true)}r.spring?.rest()}
-const poseAll=()=>{stand.rotation.set(0,0,0);stand.updateMatrixWorld(true);rigs.forEach(setPose);rigs.forEach(stick);dirty=true};
+const poseAll=()=>{stand.rotation.set(0,0,0);stand.updateMatrixWorld(true);room=null;rigs.forEach(setPose);if(avatar&&outfits.length&&P[pose]){room=armRoom(avatar,outfits.filter(r=>!r.loose));if(room.Left||room.Right)rigs.forEach(setPose)}rigs.forEach(stick);dirty=true};
 // 표정: 아바타마다 다른 쉐이프키 이름 중 먼저 찾은 것을 쓴다
 const FACE={'웃음':[['笑い','eye_smile','eye_joy','joy','fun','happy','smile'],['mouth_smile','mouth_joy','にっこり','口角上げ']],'윙크':[['ウィンク','eye_wink_l','eye_wink','blink_l','vrc.eye_blink_left','eyeblinkleft'],[]],'놀람':[['びっくり','eye_surprised','surprised','surprise'],['mouth_surprised']],'시큰둥':[['じと目','eye_jito','jitome'],[]]};let face='',faced=[];
 const faceKeys=n=>FACE[n].map(L=>{for(const k of L){const h=[];for(const m of avatar?.meshes||[])for(const q in m.morphTargetDictionary||{})if(q.toLowerCase()===k)h.push([m,m.morphTargetDictionary[q]]);if(h.length)return h}return[]});
@@ -250,7 +250,7 @@ function feet(L){for(const x of avatar?.rest||[]){if(x[2]){x[1]=x[2];x.length=2}
 // 옷에 가려진 살은 화면에서 숨긴다. 옷을 억지로 부풀리지 않아도 뚫려 보이지 않는다
 function mask(on){if(!avatar)return;const B=flesh(),L=on?outfits.filter(r=>r.fitted).flatMap(r=>r.meshes.filter(m=>m.visible&&m.isSkinnedMesh)):[];for(const m of avatar.meshes)if(m.geometry.attributes.hid)m.geometry.deleteAttribute('hid');avatar.masked=false;if(!L.length||!B.length)return;still();for(const[m,a]of covered(B,L,.024,[avatar,...outfits]))m.geometry.setAttribute('hid',new T.BufferAttribute(Float32Array.from(a),1));avatar.masked=true;dirty=true}
 async function doFit(r){if(!avatar||r.loose)return;r.fit=fit0();match(r);refit(r);hide();mask(false);feet();stand.position.y=0;still();const AK=ankles(r,avatar,flesh()),A0=AK.rest;feet(A0);avatar.shod=AK.on;still();const body=(b=>b.length?skin(b,avatar):null)(flesh()),L=r.meshes.filter(m=>m.isSkinnedMesh&&m.visible),a=body?sunk(L,body,r):0;const q=r.k/avatar.k;
- const H=headInfo(avatar),lift0=stand.position.y;still();const top=avatar.meshes.filter(m=>m.visible&&m.userData.headish&&!/ear|kemo|horn|耳|角/i.test(m.name)),opt={chin:(H.chin??H.h.y-.01)-.012+lift0,shoe:AK.shoe,hair:top.length?hairPts(top):null,brow:H.ey+H.w*.35+lift0,tips:body?fingertips(avatar,flesh()):null};
+ const H=headInfo(avatar),lift0=stand.position.y;still();const top=avatar.meshes.filter(m=>m.visible&&m.userData.headish&&!/ear|kemo|horn|耳|角/i.test(m.name)),opt={chin:(H.chin??H.h.y-.01)-.012+lift0,shoe:AK.shoe,hair:top.length?hairPts(top):null,brow:H.ey+H.w*.35+lift0,eye:H.ey+lift0,tips:body?fingertips(avatar,flesh()):null};
  const res=await autofit(r,avatar,body,t=>say(t,0),opt);const b=body?sunk(L,body,r):0;r.dbg={...res,shoe:AK.shoe,chin:opt.chin,hy:H.h.y+lift0,w:H.w,crown:H.crown};
  // 새 모양을 기준으로 뼈 정보를 다시 잡는다
  const g=r.root,par=g.parent;par.remove(g);g.position.set(0,0,0);g.quaternion.identity();g.scale.setScalar(1);g.updateMatrixWorld(true);Object.assign(r,makeRig(g,r.b));r.X=box(r);r.hip=r.b.Hips?r.b.Hips.getWorldPosition(v()):null;for(const k in r.rp)if(r.b[k])r.rp[k]=r.b[k].getWorldPosition(v());for(const k in r.rm)r.rm[k]=r.b[k].matrixWorld.clone();r.fitted={av:avatar.item.id,q,a,b,body:!!body,feet:A0};for(const m of r.meshes)if(m.isSkinnedMesh){const y=[];const P=live(m);for(let i=1;i<P.length;i+=3)y.push(P[i]);y.sort((a,b)=>a-b);m.userData.sole=y[y.length*.012|0]}match(r);region(r);r.spring=new Springs(r);par.add(g);r.meshes.forEach(m=>m.castShadow=wide);refit(r);lines(r);hide();say('옷에 가려진 부분을 정리하는 중…',0);await new Promise(q=>setTimeout(q,20));mask(true);poseAll()}
@@ -379,7 +379,7 @@ const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.z
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={blob:zip('avatar.vrm',out.data),name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
 let vrc=null;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0)})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-4'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-5'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async()=>{try{await dl.save(site?{filename:vrc.name,data:new Blob([vrc.data])}:{filename:vrc.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',vrc.data)});say('저장했어요. 유니티 프로젝트에 넣어주세요.')}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
