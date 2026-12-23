@@ -83,6 +83,7 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 #pics .strip>button{flex:0 0 auto;padding:0;min-height:0;border-radius:8px;overflow:hidden;position:relative}#pics img{height:104px;display:block}#pics [aria-pressed=true]{box-shadow:0 0 0 3px var(--pick)}
 .full{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;padding:16px;gap:12px;justify-items:center}.full>div:first-child{display:flex;gap:12px;height:100%;width:100%;justify-content:center}.full img{flex:0 1 auto;min-height:0;max-width:100%;height:100%;object-fit:contain;border-radius:8px}.full figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;justify-items:center;flex:0 1 auto}.full img.clear,#photos img.clear{background:repeating-conic-gradient(#fff 0 25%,#dfe3dd 0 50%) 0 0/20px 20px}
 #who{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#who h2{margin:0 0 4px}#whoL{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}#whoL button{display:grid;gap:4px;justify-items:start;text-align:left;padding:8px;height:auto;align-content:start;overflow-wrap:anywhere;line-height:1.35}#who{border:0;border-radius:14px;padding:20px;background:var(--bg);color:inherit}#who p{margin:0}#who .fit{margin-top:14px;font-size:14px;color:var(--dim)}#whoL i{width:100%;aspect-ratio:1;border-radius:6px;background:#dfe3dd;display:block;overflow:hidden}#whoL img{width:100%;height:100%;object-fit:cover;transform:scale(1.9);display:block}#whoL small{color:var(--dim);font-size:13px}
+@media(max-width:699px){body:not(.empty) #hello small:not(:last-child){display:none}}
 .fold{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}.fold span{color:var(--dim);font-size:14px;font-weight:400}
 </style>
 <aside id="side" aria-label="옷장"><div id="ui" style="display:contents"></div><section class="sec" id="pics" hidden><div class="top"><h2>사진</h2><button class="link" id="cmp">두 장 비교</button></div><div class="strip" id="photos"></div></section></aside>
@@ -98,19 +99,19 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-7';
-import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-7';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-7';
-import {Springs,legCaps} from './spring.js?v=12.24-7';
-import * as Shelf from './wardrobe.js?v=12.24-7';
-import * as Album from './photos.js?v=12.24-7';
-import {SETS,stageSet} from './bg.js?v=12.24-7';
-import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom} from './fit.js?v=12.24-7';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.24-7';
-import {fitFile,unityPackage} from './vrc.js?v=12.24-7';
-import {measure,judge,worst,RANK} from './perf.js?v=12.24-7';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-7';
-const VER='12.24-7';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-8';
+import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-8';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-8';
+import {Springs,legCaps} from './spring.js?v=12.24-8';
+import * as Shelf from './wardrobe.js?v=12.24-8';
+import * as Album from './photos.js?v=12.24-8';
+import {SETS,stageSet} from './bg.js?v=12.24-8';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom} from './fit.js?v=12.24-8';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.24-8';
+import {fitFile,unityPackage} from './vrc.js?v=12.24-8';
+import {measure,judge,worst,RANK} from './perf.js?v=12.24-8';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-8';
+const VER='12.24-8';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -293,7 +294,7 @@ async function apply(r,c){r.fit={...fit0(),...c.fit};if(c.pull!==undefined)r.pul
 async function recut(r){const s=await loadCut(cutKey(r));if(!s)return;applyDiff(r,s);r.cut=s;lines(r);if(r.fitted){mask(true);poseAll()}dirty=true}
 const setKey=(r,n,x)=>r.meshes.forEach(m=>{const i=m.morphTargetDictionary?.[n];if(i!==undefined)m.morphTargetInfluences[i]=x}),useKeys=r=>{for(const n in r.keys||{})setKey(r,n,r.keys[n])};
 const recipe=()=>avatar||outfits.length?{av:avatar?.item.id,avp:avatar?.preset?.guid,avc:avatar&&cfg(avatar),outs:outfits.map(r=>[r.item.id,r.preset?.guid,cfg(r)]),pose,face}:null;
-const remember=()=>{try{localStorage.setItem('fit-last',JSON.stringify(recipe()))}catch{}for(const r of worn()){const k=r===avatar?'self':avatar?.item.id||'';const c=cfg(r);if(!r.item.gone&&JSON.stringify(r.item.cfg?.[k])!==JSON.stringify(c)){(r.item.cfg??={})[k]=c;Shelf.put(r.item)}}};
+const remember=()=>{const now=recipe();/* 시작 화면에서는 지난번 코디 기록을 지우지 않는다 */if(now||$('hello').hidden)try{localStorage.setItem('fit-last',JSON.stringify(now))}catch{}for(const r of worn()){const k=r===avatar?'self':avatar?.item.id||'';const c=cfg(r);if(!r.item.gone&&JSON.stringify(r.item.cfg?.[k])!==JSON.stringify(c)){(r.item.cfg??={})[k]=c;Shelf.put(r.item)}}};
 const worn=()=>[avatar,...outfits].filter(Boolean);
 function free(r){r.meshes.forEach(m=>m.geometry.dispose());for(const e of r.mat.values()){e.m.dispose();e.m.userData.line?.dispose()}for(const e of r.tex.values())e.p.then(t=>{t?.dispose();t?.image?.close?.()})}
 function park(r){stand.remove(r.root);rigs.splice(rigs.indexOf(r),1);idle.set(r.item.id,r);while(idle.size>(innerWidth<700||navigator.deviceMemory<8?1:2)){const[k,o]=idle.entries().next().value;idle.delete(k);free(o)}}
@@ -386,7 +387,7 @@ const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.z
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={blob:zip('avatar.vrm',out.data),name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
 let vrc=null;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0)})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-7'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-8'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async()=>{try{await dl.save(site?{filename:vrc.name,data:new Blob([vrc.data])}:{filename:vrc.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',vrc.data)});say('저장했어요. 유니티 프로젝트에 넣어주세요.')}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
@@ -496,5 +497,5 @@ if(site){$('hTry').hidden=false;$('hTry').onclick=()=>busy(async()=>{say('예시
  const[a,b,c]=await Promise.all([get('avatar.vrm','예시 아바타.vrm'),get('dress.glb','예시 앞치마 원피스.glb'),get('ribbon.glb','예시 리본 드레스.glb')]);await open(a,'avatar');await open(b,'outfit');await open(c,'outfit');say('다른 체형용 옷이라 몸이 비쳐요. 자동으로 맞추기를 눌러보세요.',8000)})}
 let back=null;try{back=JSON.parse(localStorage.getItem('fit-last'))}catch{}
 const mark=x=>{try{x?localStorage.setItem('fit-open','1'):localStorage.removeItem('fit-open')}catch{}},goBack=()=>{$('hello').hidden=true;mark(true);redo(back,true).finally(()=>mark(false))};
-Shelf.init().then(()=>{panel();let stuck=false;try{stuck=localStorage.getItem('fit-open')==='1'}catch{}if(!back?.av||!Shelf.get(back.av))return;if(!stuck)return goBack();mark(false);$('h1t').textContent='지난번에 여는 도중에 멈춘 것 같아요';$('h1p').replaceChildren('파일이 이 기기에 무거울 수 있어요. 컴퓨터에서 열거나 다른 아바타를 골라보세요. ',el('button',{className:'link',textContent:'지난번 코디 다시 열기',onclick:goBack}))});
+Shelf.init().then(()=>{panel();let stuck=false;try{stuck=localStorage.getItem('fit-open')==='1'}catch{}if(!back?.av||!Shelf.get(back.av))return;if(!stuck){const b=el('button',{id:'hBack',textContent:'지난번 코디 이어서 하기',onclick(){if(!Shelf.get(back.av)){b.remove();return say('지난번 아바타를 옷장에서 지워서 열 수 없어요.')}goBack()}});$('hTry').before(b);return}mark(false);$('h1t').textContent='지난번에 여는 도중에 멈춘 것 같아요';$('h1p').replaceChildren('파일이 이 기기에 무거울 수 있어요. 컴퓨터에서 열거나 다른 아바타를 골라보세요. ',el('button',{className:'link',textContent:'지난번 코디 다시 열기',onclick:goBack}))});
 </script></body></html>
