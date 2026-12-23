@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아바타 피팅룸</title>
+<meta name="description" content="내 아바타에 옷을 입혀보고, 체형에 맞추고, VRM으로 저장하는 피팅룸. 파일은 업로드되지 않아요.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238c9f8a'/%3E%3Cpath d='M12 6h8l4 4-3 3v13H11V13l-3-3z' fill='%23fafbf9'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A 3D fitting room in Korean for VRChat-style avatars. Open an avatar file and outfit files you own (unitypackage, FBX, VRM, GLB, zip) and see the outfit on the avatar without Unity. Files stay in the browser, in a closet of thumbnails; pick the creator's size and colour, change pose, take photos and compare looks. Boneless accessories attach to head, face, neck, back, waist or hands. Auto-fits an outfit made for another body by retargeting bones and pushing cloth out of the body, and exports the dressed avatar as a VRM file. Studio, white, sunset, night, cherry blossom and snow backdrops with matching light, expressions, and framed photos with optional transparent background. Also called virtual try-on, avatar dress-up, outfit previewer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#8c9f8a,#5e7060);--glow:light-dark(#a3b4a0,#71846f);--bg:light-dark(#fafbf9,#1a1f1b);--card:light-dark(#edf0eb,#272e28);--ink:light-dark(#1f2621,#edf1ec);--dim:light-dark(#5b665d,#a5b0a6);--pick:light-dark(#a62b45,#f2a3af);--warn:light-dark(#8a4a00,#f3c078)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 'IBM Plex Sans KR',sans-serif;overflow:hidden;display:grid;grid-template:minmax(0,58%) minmax(0,1fr)/100%}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:var(--card);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:500}
+button.go{background:var(--ink);color:var(--bg)}button.link{background:none;padding:0;color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--pick);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}h2{font-size:17px;font-weight:600;line-height:1.3}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+body.empty{grid-template:100%/100%}body.empty #side{display:none}@media(max-width:679px){body.edit{grid-template:100%/100%}body.edit #side{display:none}}
+@media(min-width:680px){body{grid-template:100%/minmax(0,1fr) minmax(300px,380px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="empty">
+<style>
+#stage{container-type:size;position:relative;overflow:hidden;background:radial-gradient(ellipse 62% 58% at 50% 44%,var(--glow),var(--stage))}
+#stage.on{box-shadow:inset 0 0 0 4px var(--bg)}
+#stage canvas{position:absolute;inset:0;touch-action:none;display:block}
+h1{position:absolute;left:20px;top:16px;font-size:18px;font-weight:600;color:var(--ink);z-index:1}
+#hello{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:56px 24px 32px;text-align:center;color:var(--ink)}
+#hello svg{height:min(38vh,320px);width:auto;flex:0 1 auto;margin-bottom:10px}
+#hello h2{font-size:clamp(24px,3.4vw,32px);line-height:1.25;text-wrap:balance}#hello p{max-width:30em}
+#hello .go{background:var(--ink);color:var(--bg);min-height:48px;padding:0 24px;margin:8px 0 4px;border-radius:8px;display:inline-flex;align-items:center;font-weight:600;cursor:pointer}
+#hello small{font-size:13px}
+#bar{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:32px;padding:6px 8px}
+#bar>button{background:none;border-radius:24px;padding:0 14px;display:flex;align-items:center;gap:7px;white-space:nowrap}#bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bar #shot{background:var(--ink);color:var(--bg);padding:0 18px}
+@container(max-width:390px){#bar{gap:0;padding:6px}#bar>button{padding:0 10px}#bar #shot{padding:0 14px}}
+.pop{position:absolute;z-index:4;bottom:80px;left:50%;transform:translateX(-50%);background:var(--bg);border-radius:12px;padding:8px;display:grid;gap:4px;min-width:190px}
+.pop button{text-align:left;background:none}.pop b{font-size:13px;font-weight:600;color:var(--dim);padding:6px 16px 0}.pop p{font-size:13px;color:var(--dim);padding:0 16px 6px;max-width:230px}.pop hr{border:0;border-top:1px solid var(--card);width:100%;margin:4px 0}#bgs{display:grid;grid-template-columns:repeat(6,44px);padding:0 8px}#bgs button{padding:0;display:grid;place-items:center;background:none}#bgs i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(120 130 120/.45)}#bgs [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pick)}#faces{display:grid;grid-template-columns:1fr 1fr}
+#stage.day h1{color:#1f2621}#stage.night h1{color:#edf1ec}#pSet{width:296px}#pSet p{max-width:none}
+#bar2{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:32px;padding:6px 8px}#bar2 button{background:none;border-radius:24px;padding:0 11px;white-space:nowrap}#bar2 [aria-pressed=true]{background:var(--card);font-weight:600}#bar2 #snapIt{background:var(--ink);color:var(--bg);padding:0 18px}
+#bar3{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:grid;gap:2px;background:var(--bg);border-radius:20px;padding:8px;width:max-content;max-width:calc(100% - 16px)}#bar3>div{display:flex;align-items:center;justify-content:center;gap:2px}#bar3 button{background:none;border-radius:14px;padding:0 12px;white-space:nowrap}#bar3 [aria-pressed=true]{background:var(--card);font-weight:600}#bar3 .go{background:var(--ink);color:var(--bg)}#bar3 label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);padding:0 8px}#bar3 input{width:92px;height:44px;accent-color:var(--ink)}#dot{position:absolute;z-index:2;pointer-events:none;border:2px solid #fafbf9;border-radius:50%;box-shadow:0 0 0 1px rgb(20 26 21/.6);transform:translate(-50%,-50%)}
+#guide{position:absolute;z-index:2;pointer-events:none;box-shadow:0 0 0 2000px rgb(20 26 21/.38);outline:2px solid #fafbf9}#guide.clear{background:repeating-conic-gradient(#fff 0 25%,#dfe3dd 0 50%) 0 0/20px 20px;z-index:0}#stage canvas{z-index:1}.pop button[aria-pressed=true]{background:var(--card);font-weight:600}
+#msg{position:absolute;z-index:5;left:50%;bottom:84px;transform:translateX(-50%);background:#1f2621;color:#fafbf9;padding:9px 16px;border-radius:8px;width:max-content;max-width:calc(100% - 40px);text-align:center}
+</style>
+<main id="stage"><h1>아바타 피팅룸</h1><p id="msg" role="status" hidden></p>
+<div id="hello"><svg viewBox="0 0 200 330" aria-hidden="true"><ellipse cx="100" cy="312" rx="62" ry="9" fill="#1f2621" opacity=".2"/><path d="M100 205v98M100 262l-34 46M100 262l34 46" stroke="#1f2621" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M87 28c0-6 26-6 26 0l1 17c2 8 26 9 38 19 7 6 6 18 1 30-5 13-13 22-14 36-1 16 14 34 15 58 1 18-24 26-54 26s-55-8-54-26c1-24 16-42 15-58-1-14-9-23-14-36-5-12-6-24 1-30 12-10 36-11 38-19z" fill="#fafbf9"/><path d="M113 28l1 17c2 8 26 9 38 19 7 6 6 18 1 30-5 13-13 22-14 36-1 16 14 34 15 58 1 18-24 26-54 26 22-6 30-22 28-44-2-18-12-28-10-46 2-20 14-30 10-50-3-14-14-18-15-26z" fill="#d9dfd6"/><ellipse cx="100" cy="27" rx="13" ry="4.5" fill="#a62b45"/><path d="M100 46v166M61 130q39 11 78 0" stroke="#1f2621" stroke-width="1.2" stroke-dasharray="4 4" fill="none" opacity=".55"/><path d="M74 52c-8 40 0 60 2 80M126 52c8 40 0 60-2 80" stroke="#a62b45" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/></svg>
+<h2 id="h1t">내 아바타에 옷을 입혀보세요</h2><p id="h1p">가지고 있는 아바타와 옷 파일을 열면 유니티 없이 바로 볼 수 있어요.</p>
+<label class="go" id="hOpen">아바타 파일 열기<input type="file" id="fH" multiple></label>
+<small>BOOTH에서 받은 zip 그대로 열어도 돼요. unitypackage, FBX, VRM, GLB도 돼요.</small><small>파일은 업로드되지 않고 이 브라우저 안에만 저장돼요.</small></div>
+<div id="bar" hidden><button id="bPose" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.2"/><path d="M12 8v6.5M12 9.5l-5-3M12 9.5l5 2.5M12 14.5l-3.5 6M12 14.5l3.5 6"/></svg>포즈</button><button id="bView"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></svg><span>상반신</span></button><button id="bSet" aria-expanded="false" aria-label="보기 설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button id="shot"><svg viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>촬영</button></div>
+<div id="guide" hidden></div><div id="bar2" hidden></div><div id="bar3" hidden></div><div id="dot" hidden></div>
+<div class="pop" id="pPose" hidden></div>
+<div class="pop" id="pSet" hidden><b id="bgn">배경</b><div id="bgs"></div><p id="bgp" hidden>배경 빛 때문에 옷 색이 조금 달라 보여요.</p><hr><button id="sway">흔들림</button><button id="line">외곽선</button></div></main>
+<style>
+#side{overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:24px}
+.sec{display:grid;gap:12px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.strip{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:6px 20px;margin-block:-3px}
+.strip>*{flex:0 0 76px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:679px){#side{padding:16px 20px 24px;gap:20px}.grid{display:flex;overflow-x:auto;margin:-3px -20px;padding:6px 20px}.grid>*{flex:0 0 88px}}
+.it{position:relative;padding:0;min-height:0;height:auto;background:none;border-radius:8px;display:grid;gap:5px;align-content:start;font-size:13px;line-height:1.3;text-align:center;font-weight:400;cursor:pointer}
+.it i{display:grid;place-items:center;aspect-ratio:1;background:var(--card);border-radius:8px;overflow:hidden;font-style:normal;font-size:26px;font-weight:400;color:var(--dim)}.grid .it i{aspect-ratio:4/5}
+.it img{width:100%;height:100%;object-fit:contain;display:block}.it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.it[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--pick)}.it[aria-pressed=true] span{font-weight:600}
+.it em{position:absolute;left:5px;top:5px;background:var(--warn);color:var(--bg);font-style:normal;font-size:13px;line-height:1;padding:4px 6px;border-radius:5px}
+.it:focus-within i{outline:2px solid var(--pick);outline-offset:2px}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);cursor:pointer;min-height:28px}.sw input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.fit{font-size:14px;color:var(--dim)}.fit.bad{color:var(--warn)}
+.lab{display:flex;gap:8px;font-size:14px}.lab b{font-weight:600}.lab span{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:40px;padding:0 13px;font-size:14px}.chips button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pick);font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:2px;margin-left:-6px}.dots button.t{width:auto;padding:0 10px;font-size:14px}.dots button.t[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pick)}.dots button:not(.t){width:44px;padding:0;background:none;display:grid;place-items:center}.dots i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(120 130 120/.45)}.dots [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pick)}
+summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin-right:6px}details[open]>summary::after{transform:rotate(225deg)}
+.adj{border-top:1px solid var(--card)}.adj details{padding-left:12px}.adj details summary{font-weight:400;font-size:14px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;min-height:44px;font-size:14px}.f>span{overflow-wrap:anywhere}
+.f input[type=range]{width:100%;height:44px;accent-color:var(--ink)}.f input[type=checkbox]{width:22px;height:22px;justify-self:end;accent-color:var(--ink)}
+.f select,#ui select,.q{width:100%;min-height:44px;border:1px solid var(--dim);border-radius:8px;background:var(--bg);font-size:16px;padding:0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.add{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:500;cursor:pointer}
+#pics .strip>button{flex:0 0 auto;padding:0;min-height:0;border-radius:8px;overflow:hidden;position:relative}#pics img{height:104px;display:block}#pics [aria-pressed=true]{box-shadow:0 0 0 3px var(--pick)}
+.full{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto;padding:16px;gap:12px;justify-items:center}.full>div:first-child{display:flex;gap:12px;height:100%;width:100%;justify-content:center}.full img{flex:0 1 auto;min-height:0;max-width:100%;height:100%;object-fit:contain;border-radius:8px}.full figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;justify-items:center;flex:0 1 auto}.full img.clear,#photos img.clear{background:repeating-conic-gradient(#fff 0 25%,#dfe3dd 0 50%) 0 0/20px 20px}
+.fold{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}.fold span{color:var(--dim);font-size:14px;font-weight:400}
+</style>
+<aside id="side" aria-label="옷장"><div id="ui" style="display:contents"></div><section class="sec" id="pics" hidden><div class="top"><h2>사진</h2><button class="link" id="cmp">두 장 비교</button></div><div class="strip" id="photos"></div></section></aside>
+<div class="full" id="big" hidden role="dialog" aria-label="사진"><div></div><div class="row"><button id="bWear" class="go">이 코디 다시 입기</button><button id="bSave" hidden>저장</button><button id="bDel">삭제</button><button id="bX">닫기</button></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script>setTimeout(()=>{if(!window.fitReady){const p=document.getElementById("h1p");p.textContent="3D 기능을 불러오지 못했어요. 인터넷 연결이나 차단 프로그램을 확인하고 새로고침해 주세요.";p.setAttribute("role","alert")}},15000)</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size} from './reader.js';
+import {prefabs,parseMat,partKeys,parentKeys,look as partLook} from './unity.js';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js';
+import {Springs,legCaps} from './spring.js';
+import * as Shelf from './wardrobe.js';
+import * as Album from './photos.js';
+import {SETS,stageSet} from './bg.js';
+import {autofit,skin,sunk,covered,ankles,fingertips,live} from './fit.js';
+import {exportVRM,zip} from './vrm.js';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js';
+window.fitReady=true;
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
+let mt;const say=(s,ms=3500)=>{$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
+const v=()=>new T.Vector3();
+
+// ---------- 무대 ----------
+const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));$('stage').prepend(R.domElement);
+const wide=innerWidth>=680;R.shadowMap.enabled=wide;R.shadowMap.type=T.PCFShadowMap;
+const scene=new T.Scene(),FOV=20,cam=new T.PerspectiveCamera(FOV,1,.5,30),ctl=new OrbitControls(cam,R.domElement);
+const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1.1,3.2,1.8);sun.castShadow=wide;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-1.1,right:1.1,top:1.1,bottom:-1.1,near:.5,far:7});sun.shadow.radius=5;sun.target.position.y=.5;scene.add(sun,sun.target);
+ctl.enablePan=true;ctl.minDistance=1.4;ctl.maxDistance=11;ctl.maxPolarAngle=1.62;
+let dirty=true;ctl.addEventListener('change',()=>dirty=true);
+const stand=new T.Group();scene.add(stand);
+const ground=new T.Mesh(new T.PlaneGeometry(6,6),new T.ShadowMaterial({color:0x1f2621,opacity:.2}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.visible=false;scene.add(ground);
+const blob=(()=>{const c=el('canvas',{width:128,height:128}),g=c.getContext('2d'),G=g.createRadialGradient(64,64,4,64,64,64);G.addColorStop(0,'rgba(31,38,33,.5)');G.addColorStop(.45,'rgba(31,38,33,.22)');G.addColorStop(1,'rgba(31,38,33,0)');g.fillStyle=G;g.fillRect(0,0,128,128);const m=new T.Mesh(new T.PlaneGeometry(.95,.62),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(0,.002,.01);m.visible=false;scene.add(m);return m})();
+const set=stageSet(scene,sun);let bust=false,shoot=null;const h_top=()=>Math.max(1.3,Math.min(2.3,lift()));
+// 촬영 틀: 화면에서 사진에 담기는 영역
+function guide(){const s=$('stage'),W=s.clientWidth,H=s.clientHeight,a=shoot.w/shoot.h,mw=W-32,mh=H-132,w=Math.min(mw,mh*a),h=w/a;return{w,h,x:(W-w)/2,y:50+(mh-h)/2,W,H}}
+function frame(){const s=$('stage'),H=s.clientHeight||1,tan=Math.tan(FOV/2*Math.PI/180),a=cam.aspect;let h,y;
+ if(bust&&avatar){const f=(avatar.b.Head?avatar.off.y+avatar.rp.Head.y*avatar.k:1.2)+.07+(lift(),stand.position.y);h=Math.max(.78,.66/a);y=f-.1*h-.03}
+ else{const top=Math.max(1.3,Math.min(2.2,lift()));const lo=92,hi=56;h=Math.max(top*H/Math.max(80,H-lo-hi),1/a);y=h/2-lo*h/H;if(h>top*H/Math.max(80,H-lo-hi))y=top/2-(lo-hi)/2*h/H}
+ if(shoot){const g=guide(),bt=bust&&avatar,top=bt?.78:h_top()*1.1,c=bt?y+.03:h_top()/2;h=Math.max(top*H/g.h,(bt?.6:.8)*H/g.w);y=c-(H/2-g.y-g.h/2)/H*h;Object.assign($('guide').style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'})}
+ const d=h/2/tan;ctl.target.set(0,y,0);cam.position.set(d*.2,y+d*.06,d*.978);ctl.update();dirty=true}
+const ro=new ResizeObserver(()=>{const s=$('stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;R.setSize(w,h);vh.value=h;cam.aspect=w/h;cam.updateProjectionMatrix();frame()});
+
+// ---------- 포즈: 뼈 방향만 정해서 어떤 아바타든 같은 자세 ----------
+const P={'기본':{ua:[.28,-1,-.04],la:[.16,-1,.2],uaR:[.32,-1,-.06],laR:[.12,-1,.26],ul:[.02,-1,.03],ll:[.03,-1,-.04],ulR:[.07,-1,.06],llR:[.05,-1,-.05]},'인사':{ua:[.28,-1,-.04],la:[.16,-1,.2],uaR:[.55,-.8,.25],laR:[.35,1,.35],ul:[.02,-1,.03],ll:[.03,-1,-.04],ulR:[.07,-1,.06],llR:[.05,-1,-.05]},'걷기':{ua:[.2,-1,.35],la:[.1,-.8,.6],uaR:[.22,-1,-.35],laR:[.12,-1,.05],ul:[.03,-1,-.22],ll:[0,-1,-.42],ulR:[.03,-1,.24],llR:[0,-1,.04]},'팔 벌리기':{ua:[1,-.02,0],la:[1,-.02,.02]}};
+let pose='기본';const rigs=[];
+function aim(bone,child,dir){const a=bone.getWorldPosition(v()),c=child.getWorldPosition(v()).sub(a).normalize(),q=new T.Quaternion().setFromUnitVectors(c,dir.normalize()),w=bone.getWorldQuaternion(new T.Quaternion()),p=bone.parent.getWorldQuaternion(new T.Quaternion());bone.quaternion.copy(p.invert().multiply(q.multiply(w)));bone.updateWorldMatrix(true,true)}
+function setPose(r){for(const[o,q]of r.rest)o.quaternion.copy(q);r.root.updateWorldMatrix(true,true);const d=P[pose],b=r.b;if(!d){r.spring?.rest();return}
+ for(const[S,x,k]of[['Left',1,''],['Right',-1,'R']])for(const[a,c,p]of[['UpperArm','LowerArm','ua'],['LowerArm','Hand','la'],['UpperLeg','LowerLeg','ul'],['LowerLeg','Foot','ll']]){const D=d[p+k]||d[p];if(D&&b[S+a]&&b[S+c])aim(b[S+a],b[S+c],v().set(D[0]*x,D[1],D[2]))}
+ // 소매 리본처럼 늘어진 장식은 팔을 내려도 아래로 늘어지게
+ for(const[o,q]of r.hang||[]){const p=o.parent.getWorldQuaternion(new T.Quaternion());o.quaternion.copy(p.invert().multiply(q));o.updateWorldMatrix(false,true)}r.spring?.rest()}
+const poseAll=()=>{stand.rotation.set(0,0,0);stand.updateMatrixWorld(true);rigs.forEach(setPose);rigs.forEach(stick);dirty=true};
+// 표정: 아바타마다 다른 쉐이프키 이름 중 먼저 찾은 것을 쓴다
+const FACE={'웃음':[['笑い','eye_smile','eye_joy','joy','fun','happy','smile'],['mouth_smile','mouth_joy','にっこり','口角上げ']],'윙크':[['ウィンク','eye_wink_l','eye_wink','blink_l','vrc.eye_blink_left','eyeblinkleft'],[]],'놀람':[['びっくり','eye_surprised','surprised','surprise'],['mouth_surprised']],'시큰둥':[['じと目','eye_jito','jitome'],[]]};let face='',faced=[];
+const faceKeys=n=>FACE[n].map(L=>{for(const k of L){const h=[];for(const m of avatar?.meshes||[])for(const q in m.morphTargetDictionary||{})if(q.toLowerCase()===k)h.push([m,m.morphTargetDictionary[q]]);if(h.length)return h}return[]});
+function unface(){for(const[m,i,o]of faced)m.morphTargetInfluences[i]=o;faced=[]}
+function setFace(n){unface();face=n;if(n&&avatar){const K=faceKeys(n);if(K[0].length)for(const[m,i]of K.flat()){faced.push([m,i,m.morphTargetInfluences[i]]);m.morphTargetInfluences[i]=1}}dirty=true}
+const makeRig=(root,b,o={})=>{const rest=[];root.traverse(n=>n.isMesh||rest.push([n,n.quaternion.clone()]));const hang=[],H=new Set(Object.values(b));root.updateWorldMatrix(true,true);const walk=n=>{for(const c of n.children){if(c.isMesh)continue;if(H.has(c)||/finger|thumb|index|middle|ring(?!lbon)(?=prox|inter|dist|[_.\d])|little|pinky/i.test(c.name)){if(!H.has(c))continue;walk(c);continue}if(/twist|roll/i.test(c.name)){walk(c);continue}if(/sleeve|cuff|sode|袖/i.test(c.name))continue;const k=c.children.find(x=>x.isBone&&x.position.lengthSq()>1e-10);if(k&&k.getWorldPosition(v()).sub(c.getWorldPosition(v())).normalize().y<-.7)hang.push([c,c.getWorldQuaternion(new T.Quaternion())]);else walk(c)}};for(const S of['Left','Right'])if(b[S+'UpperArm'])walk(b[S+'UpperArm']);return{root,b,rest,hang,...o}};
+
+// ---------- 내 파일: 뼈 찾기 ----------
+function bones(root){const best={},put1=(k,o,n)=>{if(!best[k]||n<best[k].n)best[k]={o,n}};root.traverse(o=>{if(o.isMesh)return;const raw=(o.userData.originalName||o.name||'').replace(/^.*:/,'').replace(/^mixamorig\d*_?/i,'').replace(/^bip\d+[\s_]*/i,'');
+ if(/twist|roll|helper|skirt|hair|sleeve|ribbon|collider|(^|[_.])ik|ik([_.]|$)|end$/i.test(raw))return;const k=raw.toLowerCase().replace(/[^a-z]/g,'').replace(/^jbip[clr]?/,''),n=raw.length;
+ if(/^(hips?|pelvis)/.test(k)||/^(腰|下半身)/.test(raw))return put1('Hips',o,n);if(/^head(?!ph|dr|ba|ac)/.test(k)||/^頭/.test(raw))return put1('Head',o,n);
+ const S=/left|左/i.test(raw)||/(^|[_.\s-])l([_.\s-]|$)/i.test(raw)||/[a-z]L$/.test(raw)?'Left':/right|右/i.test(raw)||/(^|[_.\s-])r([_.\s-]|$)/i.test(raw)||/[a-z]R$/.test(raw)?'Right':'';if(!S)return;
+ const c=k.replace(/left|right/,''),p=/upperarm|uparm|armupper/.test(c)?'UpperArm':/lowerarm|forearm|elbow|armlower/.test(c)||/ひじ|肘/.test(raw)?'LowerArm':/upperleg|upleg|thigh|legupper/.test(c)?'UpperLeg':/lowerleg|calf|shin|knee|leglower/.test(c)||/ひざ|膝/.test(raw)?'LowerLeg':/hand(?!le)|wrist/.test(c)||/手首/.test(raw)?'Hand':/foot|ankle/.test(c)||/足首/.test(raw)?'Foot':/^[lr]?arm[lr]?$/.test(c)||/腕/.test(raw)?'arm':/^[lr]?leg[lr]?$/.test(c)||/足/.test(raw)?'leg':'';if(p)put1(S+p,o,n)});
+ const b={};for(const k in best)if(!/arm$|leg$/.test(k)||/(Upper|Lower)(Arm|Leg)$/.test(k))b[k]=best[k].o;for(const S of['Left','Right']){const a=best[S+'arm']?.o,l=best[S+'leg']?.o;if(a)b[S+'UpperArm']??=a;if(l){if(b[S+'LowerLeg'])b[S+'UpperLeg']??=l;else if(b[S+'UpperLeg'])b[S+'LowerLeg']=l;else b[S+'UpperLeg']=l}}return b}
+
+// ---------- 모델 열기 ----------
+const LIM=()=>innerWidth<700?1024:2048,noTex=/normal|mask|matcap|emis|rough|metal|_n\.|_ao|[ _]ao\b/i;
+const key=s=>s.toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/g,'');
+const rest0=()=>{stand.rotation.set(0,0,0);stand.updateMatrixWorld(true)};
+async function loadModel(f,files,kind){
+ const isG=ext(f.name)!=='fbx',im=files.filter(x=>IMG.test(ext(x.name))),want=[],blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',man=new T.LoadingManager();
+ man.setURLModifier(u=>/^(blob|data):/.test(u)?u:blank+'#'+(want.push(base(decodeURIComponent(u)))-1));
+ const buf=await new Blob([f.data]).arrayBuffer();let root;
+ if(!isG){man.addHandler(/\.(tga|psd|tif|dds)$/i,{load:()=>new T.Texture(),setPath(){return this}});root=new FBXLoader(man).parse(buf,'')}else{const L=new GLTFLoader(man);L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return{name:'img'}});root=(await L.parseAsync(buf,'')).scene}
+ const maps=[];root.traverse(o=>o.isMesh&&[o.material].flat().forEach(m=>m.map&&maps.push(m.map)));for(let i=0;i<60&&maps.some(m=>m.image&&!m.image.width);i++)await new Promise(r=>setTimeout(r,50));
+ const G={};files.forEach(x=>x.guid&&(G[x.guid]=x));const mats=files.filter(x=>ext(x.name)==='mat'),link={};for(const m of(f.meta||'').matchAll(/type: UnityEngine:Material[\s\S]*?name: (.*)\r?\n\s*second: \{[^}]*guid: ([0-9a-f]{32})/g))link[m[1].trim().replace(/^["']|["']$/g,'')]=m[2];
+ const r={root,kind,meshes:[],imgs:im.slice().sort((a,b)=>base(a.name).localeCompare(base(b.name))),name:stem(f.name),f,G,pull:{value:kind==='outfit'?.012:0},tex:new Map,mat:new Map,missing:new Set,isG};
+ root.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const src=[o.material].flat(),g=o.geometry.groups,slots=g.length?[...new Set(g.map(x=>x.materialIndex))]:[0];if(!g.length)o.material=src[0];o.userData.src=src;o.userData.slots=slots;o.userData.multi=g.length>0;r.meshes.push(o)});if(!r.meshes.length)throw Error('이 파일에는 보여줄 3D 모델이 없어요.');
+ for(const m of r.meshes){m.userData.keys=partKeys(m,root,f.meta);m.userData.up=parentKeys(m,root)}
+ r.link=link;r.getTex=(x,srgb=true,max=LIM())=>{const k=x.name+srgb;if(!r.tex.has(k)){const e={};e.p=texture(x,srgb,max).then(t=>e.t=t).catch(()=>null);r.tex.set(k,e)}return r.tex.get(k).p};
+ const guess=n=>{const k=key(n);if(k.length<3)return;return im.filter(i=>!noTex.test(base(i.name))).find(i=>{const q=key(stem(i.name));return q.length>2&&(q.includes(k)||k.includes(q))})};
+ r.make=(guid,src)=>{const k=guid&&G[guid]?guid:'d'+src.uuid;if(r.mat.has(k))return r.mat.get(k);const file=G[guid]||mats.find(m=>key(stem(m.name))===key(src.name));if(guid&&!G[guid])r.missing.add(guid);
+  let o=file?parseMat(file,G):{name:src.name,color:null,alpha:isG?(src.alphaTest||(src.transparent?.3:0)):.3},m,own=src.map?.image?.width>1?src.map:null;const ref=src.map?.image?.src?.split('#')[1],im0=ref!==undefined?im.find(i=>base(i.name).toLowerCase()===want[ref]?.toLowerCase()):null;
+  if(!o.main&&!own&&!file)o.main=im0||guess(src.name)||null;else if(!file&&im0)o.main=im0;
+  m=lil(o,r.pull);m.name=src.name;const lost=guid&&!file&&!o.main&&!own;const job=[],U=m.userData.U;
+  if(o.main)job.push(r.getTex(o.main).then(t=>t?setMap(m,t):own&&(m.map=own)));else if(own&&!(file&&o.lil&&o.color&&!own)){own.colorSpace=T.SRGBColorSpace;m.map=own;m.userData.own=true;if(isG&&src.color)m.color.copy(src.color)}else if(lost)m.color.set(['#efeaf2','#d6cfe0','#c4bccf','#e6dfd6'][r.mat.size%4]);else if(!file&&src.color)m.color.copy(src.color);
+  if(o.cap){job.push(r.getTex(o.cap.t,true,512).then(t=>t&&(U.mc.value=t)));if(o.cap.mask&&o.cap.mask!=='missing')job.push(r.getTex(o.cap.mask,false,1024).then(t=>t&&(U.mm.value=t)))}if(o.glow)job.push(r.getTex(o.glow.t,true,1024).then(t=>t&&(U.em.value=t)));
+  if(o.line)m.userData.line=lineMat(o,r.pull);const e={m,p:Promise.all(job)};r.mat.set(k,e);return e};
+ r.paint=async preset=>{const use=new Set,job=[];r.missing.clear();for(const mesh of r.meshes){const d=mesh.userData,o=preset?partLook(preset,d):{m:{},s:{},a:1},M=o.m,S=o.s,a=o.a;
+   d.base=a!==0;d.user=undefined;d.pre=S;if(mesh.morphTargetInfluences&&preset)for(const i in S)if(i<mesh.morphTargetInfluences.length)mesh.morphTargetInfluences[i]=S[i];
+   const A=d.src.map((s,i)=>{const n=d.slots.indexOf(i),e=n>=0?r.make(M[n]||link[s.name],s):null;if(e){use.add(e);job.push(e.p)}return e?.m||s});d.next=d.multi?A:A[0];mesh.userData.mats=A}
+  await Promise.all(job);for(const mesh of r.meshes)mesh.material=mesh.userData.next;for(const[k,e]of r.mat)if(!use.has(e)){e.m.dispose();e.m.userData.line?.dispose();r.mat.delete(k)}
+  r.mats=[...new Set(r.meshes.flatMap(m=>m.userData.slots.map(i=>m.userData.mats[i])))];r.gc();lines(r)};
+ r.gc=()=>{const T1=new Set;for(const m of r.mats){T1.add(m.map);const U=m.userData.U;if(U)[U.mc,U.mm,U.em].forEach(u=>T1.add(u.value))}for(const[k,e]of r.tex)if(e.t&&!T1.has(e.t)){e.t.dispose();e.t.image.close?.();r.tex.delete(k)}};
+ return r}
+let lineOn=true,sway=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+function lines(r){for(const m of r.meshes){const old=m.userData.lm;if(old){m.remove(old);m.userData.lm=null}if(!lineOn)continue;const L=m.userData.mats.map(x=>x.userData?.line);if(!m.userData.slots.some(i=>L[i]))continue;const mt=m.userData.multi?L.map(x=>x||hid):L[0],o=m.isSkinnedMesh?new T.SkinnedMesh(m.geometry,mt):new T.Mesh(m.geometry,mt);if(m.isSkinnedMesh)o.bind(m.skeleton,m.bindMatrix);if(m.morphTargetInfluences){o.morphTargetInfluences=m.morphTargetInfluences;o.morphTargetDictionary=m.morphTargetDictionary}o.frustumCulled=false;m.userData.lm=o;m.add(o)}dirty=true}
+const hid=new T.MeshBasicMaterial({visible:false});
+
+// ---------- 몸에 맞추기 ----------
+let avatar=null,outfits=[];
+const box=r=>{r.root.updateWorldMatrix(true,true);const b=new T.Box3();for(const m of r.meshes){const q=new T.Box3().expandByObject(m,true);m.userData.lo=q.min.y;m.userData.hi=q.max.y;b.union(q)}return b};
+function region(r){const inv=new Map;for(const k in r.b)inv.set(r.b[k],/Arm|Hand/.test(k)?'Arm':/Foot/.test(k)?'Foot':/Leg/.test(k)?'Leg':k==='Head'?'Head':'Torso');for(const m of r.meshes){const c={};let n=0;if(m.isSkinnedMesh&&inv.size){const R=m.skeleton.bones.map(o=>{while(o&&!inv.has(o))o=o.parent;return inv.get(o)||'Torso'}),I=m.geometry.attributes.skinIndex,W=m.geometry.attributes.skinWeight,st=Math.max(1,I.count/1500|0);for(let i=0;i<I.count;i+=st)for(let j=0;j<4;j++){const w=W.getComponent(i,j);n+=w;const q=R[I.getComponent(i,j)];c[q]=(c[q]||0)+w}}
+  m.geometry.computeBoundingBox();const z=new T.Box3().copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld).getSize(v()).multiplyScalar(r.k||1);m.userData.reg=Object.keys(c).filter(k=>c[k]/n>.2).sort((a,b)=>c[b]-c[a]);m.userData.headish=(c.Head||0)/n>.6;m.userData.h=z.y;m.userData.w=z.x;}}
+const fit0=()=>({s:1,x:0,y:0,z:0,rx:0,ry:0,rz:0});
+function place(r,isAv){rest0();const g=new T.Group();g.add(r.root);const b=bones(r.root);g.updateMatrixWorld(true);if(b.LeftUpperArm&&b.RightUpperArm&&b.LeftUpperArm.getWorldPosition(v()).x<b.RightUpperArm.getWorldPosition(v()).x)r.root.rotateOnWorldAxis(new T.Vector3(0,1,0),Math.PI);
+ r.root=g;Object.assign(r,makeRig(g,b),{fit:fit0()});const X=r.X=box(r);r.hip=b.Hips?b.Hips.getWorldPosition(v()):null;r.rm={};for(const k of['Head','Hips','LeftHand','RightHand'])if(b[k])r.rm[k]=b[k].matrixWorld.clone();r.loose=!isAv&&!r.hip&&!r.span;r.rp={};for(const k of['Head','LeftUpperArm','RightUpperArm','LeftUpperLeg','RightUpperLeg','LeftLowerLeg','RightLowerLeg','LeftFoot','RightFoot'])if(b[k])r.rp[k]=b[k].getWorldPosition(v());r.span=b.LeftUpperArm&&b.LeftUpperLeg?b.LeftUpperArm.getWorldPosition(v()).distanceTo(b.LeftUpperLeg.getWorldPosition(v())):0;
+ if(isAv){r.k=1.5/(X.max.y-X.min.y);r.off=v().set(-(r.hip?r.hip.x:(X.min.x+X.max.x)/2),-X.min.y,-(r.hip?r.hip.z:(X.min.z+X.max.z)/2)).multiplyScalar(r.k)}else match(r);
+ r.root.updateMatrixWorld(true);region(r);r.spring=new Springs(r);refit(r);return r}
+// ---------- 악세서리: 뼈대 없는 모자·안경 등을 부위에 붙인다 ----------
+const SLOT={'머리':'Head','얼굴':'Head','목':'Head','등':'Hips','허리':'Hips','오른손':'RightHand','왼손':'LeftHand'};
+const GUESS=[['얼굴',/glass|megane|goggle|eyewear|mask|sunglass|眼鏡|メガネ|めがね|サングラス|マスク|안경|마스크/i],['목',/choker|necklace|collar|scarf|muffler|チョーカー|ネックレス|首輪|マフラー|초커|목걸이|목도리/i],['등',/wing|backpack|rucksack|randoseru|羽|翼|リュック|날개|가방|배낭/i],['허리',/tail|belt|waist|尻尾|しっぽ|ベルト|꼬리|벨트/i],['오른손',/bag|umbrella|wand|sword|weapon|staff|phone|bouquet|バッグ|傘|武器|剣|杖|花束|우산|검|지팡이/i]];
+const guessSlot=r=>{const n=r.item.name+' '+r.f.name;return GUESS.find(g=>g[1].test(n))?.[0]||'머리'};
+// 아바타의 머리 크기: 표정 쉐이프키가 있는 메쉬를 얼굴로 본다
+function headInfo(a){if(a.hd)return a.hd;rest0();a.root.updateWorldMatrix(true,true);const hy=a.rp.Head?a.rp.Head.clone().multiplyScalar(a.k).add(a.off):v().set(0,1.25,0),F=new T.Box3,C=[],fr=[],p=v(),lift=stand.position.y;
+ if(a.b.Head)for(const m of a.meshes){if(!m.isSkinnedMesh||m.userData.base===false)continue;const face=Object.keys(m.morphTargetDictionary||{}).some(k=>/blink|まばたき|^vrc\.v_|^eye_/i.test(k)),on=m.skeleton.bones.map(o=>{while(o&&o!==a.b.Head)o=o.parent;return!!o}),I=m.geometry.attributes.skinIndex,w=m.geometry.attributes.skinWeight,st=Math.max(1,I.count/5000|0);
+  for(let i=0;i<I.count;i+=st){let h=0;for(let j=0;j<4;j++)if(on[I.getComponent(i,j)])h+=w.getComponent(i,j);if(h<.6)continue;m.getVertexPosition(i,p).applyMatrix4(m.matrixWorld);p.y-=lift;if(face&&p.y>hy.y-.09&&Math.abs(p.x-hy.x)<.12){F.expandByPoint(p);fr.push(p.clone())}if(Math.abs(p.x-hy.x)<.03&&Math.abs(p.z-hy.z)<.07)C.push(p.y)}}
+ C.sort((x,y)=>x-y);const w=F.isEmpty()?.165:Math.max(.12,Math.min(.2,F.max.x-F.min.x)),crown=C.length>8?C[C.length*.85|0]:hy.y+w*1.15;let eye=null;a.b.Head?.traverse(o=>{if(o.isBone&&/eye(?!b|l[ai]|_?lid)/i.test(o.name)&&!eye){eye=o.getWorldPosition(v());eye.y-=lift}});const ey=eye&&eye.y>hy.y&&eye.y<crown?eye.y:hy.y+w*.45,z=fr.filter(q=>Math.abs(q.y-ey)<.025&&Math.abs(q.x-hy.x)<.05).reduce((m,q)=>Math.max(m,q.z),-9);
+ const chin=fr.filter(q=>Math.abs(q.x-hy.x)<.02&&q.z>hy.z+(z>-9?z-hy.z:.06)*.5).reduce((m,q)=>Math.min(m,q.y),9);
+ return a.hd={chin:chin<9?chin:undefined,h:hy,w,crown:Math.min(crown,hy.y+w*2),ey,front:z>-9?z:hy.z+w*.55}}
+// 부위별 목표 크기와 중심 위치 (D: 악세서리 크기)
+function anchor(slot,D,r){const a=avatar,h=headInfo(a),P=k=>a.rp[k]?a.rp[k].clone().multiplyScalar(a.k).add(a.off):null,hip=a.hip?a.hip.clone().multiplyScalar(a.k).add(a.off):v().set(0,.8,0),x=h.h.x;
+ const hand=k=>a.rm[k]?v().setFromMatrixPosition(a.rm[k]).multiplyScalar(a.k).add(a.off):v().set(k[0]==='L'?.4:-.4,1,0);
+ if(slot==='머리')return{t:h.w*1.7,c:v().set(x,h.crown-Math.min(D.y*.4,h.w*.3)+D.y/2,h.h.z+.01)};
+ if(slot==='얼굴')return{t:h.w,c:v().set(x,h.ey,h.front+.012-D.z/2)};
+ if(slot==='목')return{t:h.w*.9,c:v().set(x,h.h.y-.015,h.h.z)};
+ if(slot==='등'){const s=P('LeftUpperArm')||v().set(0,hip.y+.35,hip.z);return{t:.36,c:v().set(hip.x,(s.y*2+hip.y)/3,Math.min(s.z,hip.z)-.07-D.z/2)}}
+ if(slot==='허리')return{t:.26,c:v().set(hip.x,hip.y+.04,hip.z-(/tail|尻尾|しっぽ|꼬리/i.test(r.item.name+r.f.name)?.08+D.z/2:0))};
+ const q=hand(SLOT[slot]);return{t:.28,c:v().set(q.x+(q.x>0?.05:-.05),q.y-D.y/2+.02,q.z)}}
+function seat(r){const D0=r.X.getSize(v()),c=r.X.getCenter(v()),big=Math.max(D0.x,D0.y,D0.z)||1;r.slot??=guessSlot(r);const t=anchor(r.slot,D0,r).t;let k=0;for(const q of[1,100,.01,10,.1]){const d=big*avatar.k*q;if(d>t*.35&&d<t*3){k=avatar.k*q;break}}
+ r.k=k||t/big;const D=D0.clone().multiplyScalar(r.k),A=anchor(r.slot,D,r).c,own=c.clone().multiplyScalar(r.k).add(avatar.off);r.own=!!k&&own.distanceTo(A)<.16;r.C0=r.own?own:A;r.c=c;r.at=null;r.off=avatar.off.clone()}
+const mat=(p,q,s)=>new T.Matrix4().compose(p,q||new T.Quaternion,v().setScalar(s||1));
+function stick(r){if(!r.loose||!avatar||!r.C0)return;const f=r.fit,k=r.k*f.s,q=new T.Quaternion().setFromEuler(new T.Euler(f.rx,f.ry,f.rz,'YXZ')),M=mat(r.C0.clone().add(v().set(f.x,f.y,f.z)),q).multiply(mat(v(),null,k)).multiply(mat(r.c.clone().negate())),bn=SLOT[r.slot],b=avatar.b[bn],m0=avatar.rm[bn];
+ if(b&&m0){avatar.root.updateWorldMatrix(true,true);const B=stand.matrixWorld.clone().invert().multiply(b.matrixWorld),B0=mat(avatar.off,null,avatar.k).multiply(m0);if(/Hand/.test(bn))M.premultiply(mat(v().setFromMatrixPosition(B).sub(v().setFromMatrixPosition(B0))));else M.premultiply(B.multiply(B0.invert()))}
+ M.decompose(r.root.position,r.root.quaternion,r.root.scale);r.root.updateMatrixWorld(true);dirty=true}
+function match(r){if(r.loose&&avatar)return seat(r);if(r.fitted&&avatar){r.k=avatar.k*r.fitted.q;r.at=avatar.hip?avatar.hip.clone().multiplyScalar(avatar.k).add(avatar.off):null;r.off=avatar.off.clone();return}const A=avatar||{k:1,off:v(),hip:v().set(0,.8,0),span:.371};let q=1;if(r.span&&A.span)q=A.span/r.span;else if(r.hip&&A.hip)q=A.hip.y/r.hip.y;else{const h=(r.X.max.y-r.X.min.y)*A.k;q=h>8?.01:h<.01?100:1}
+ r.auto=q;const s=r.preset?.scale;if(s){const c=[s,s/(avatar?.preset?.scale||1)].sort((a,b)=>Math.abs(a/q-1)-Math.abs(b/q-1))[0];if(r.picked?Math.abs(c/q-1)<1:Math.abs(c/q-1)<.25)q=c}else if(Math.abs(q-1)<.004)q=1;
+ r.k=A.k*q;r.at=r.hip&&A.hip?A.hip.clone().multiplyScalar(A.k).add(A.off):null;r.off=A.off.clone()}
+// 옷과 아바타의 뼈 위치 차이(평균, m). 전용 옷이면 거의 0이다
+function gap(r){if(!avatar?.hip||!r.hip)return null;let s=0,n=0;for(const k in r.rp)if(avatar.rp[k]){s+=avatar.rp[k].clone().sub(avatar.hip).multiplyScalar(avatar.k).distanceTo(r.rp[k].clone().sub(r.hip).multiplyScalar(r.k));n++}return n>3?s/n:null}
+function refit(r){rest0();const k=r.k*r.fit.s;r.root.scale.setScalar(k);if(r.at)r.root.position.copy(r.at).addScaledVector(r.hip,-k);else r.root.position.copy(r.off);r.root.position.x+=r.fit.x;r.root.position.y+=r.fit.y;r.root.position.z+=r.fit.z;setPose(r);stick(r);if(r===avatar)outfits.forEach(stick);dirty=true}
+// ---------- 자동 맞춤 ----------
+const still=()=>{rest0();for(const r of worn()){for(const[o,q]of r.rest)o.quaternion.copy(q);r.root.updateMatrixWorld(true)}rigs.forEach(stick)};
+const flesh=()=>avatar.meshes.filter(m=>isBody(m)&&!m.userData.headish&&m.userData.base!==false);
+const hairPts=L=>{const P=skin(L);return P.core.P};
+// 신발 각도에 맞춘 발목. 그 옷을 벗으면 원래대로
+function feet(L){for(const x of avatar?.rest||[]){if(x[2]){x[1]=x[2];x.length=2}}if(avatar)for(const[o,q]of L||[]){const x=avatar.rest.find(x=>x[0]===o);if(x){x[2]=x[1];x[1]=q}}}
+// 옷에 가려진 살은 화면에서 숨긴다. 옷을 억지로 부풀리지 않아도 뚫려 보이지 않는다
+function mask(on){if(!avatar)return;const B=flesh(),L=on?outfits.filter(r=>r.fitted).flatMap(r=>r.meshes.filter(m=>m.visible&&m.isSkinnedMesh)):[];for(const m of avatar.meshes)if(m.geometry.attributes.hid)m.geometry.deleteAttribute('hid');avatar.masked=false;if(!L.length||!B.length)return;still();for(const[m,a]of covered(B,L,.024,[avatar,...outfits]))m.geometry.setAttribute('hid',new T.BufferAttribute(Float32Array.from(a),1));avatar.masked=true;dirty=true}
+async function doFit(r){if(!avatar||r.loose)return;r.fit=fit0();match(r);refit(r);hide();mask(false);feet();stand.position.y=0;still();const AK=ankles(r,avatar,flesh()),A0=AK.rest;feet(A0);avatar.shod=AK.on;still();const body=(b=>b.length?skin(b,avatar):null)(flesh()),L=r.meshes.filter(m=>m.isSkinnedMesh&&m.visible),a=body?sunk(L,body,r):0;const q=r.k/avatar.k;
+ const H=headInfo(avatar),lift0=stand.position.y;still();const top=avatar.meshes.filter(m=>m.visible&&m.userData.headish&&!/ear|kemo|horn|耳|角/i.test(m.name)),opt={chin:(H.chin??H.h.y-.01)-.012+lift0,shoe:AK.shoe,hair:top.length?hairPts(top):null,brow:H.ey+H.w*.35+lift0,tips:body?fingertips(avatar,flesh()):null};
+ const res=await autofit(r,avatar,body,t=>say(t,0),opt);const b=body?sunk(L,body,r):0;r.dbg={...res,shoe:AK.shoe,chin:opt.chin,hy:H.h.y+lift0,w:H.w,crown:H.crown};
+ // 새 모양을 기준으로 뼈 정보를 다시 잡는다
+ const g=r.root,par=g.parent;par.remove(g);g.position.set(0,0,0);g.quaternion.identity();g.scale.setScalar(1);g.updateMatrixWorld(true);Object.assign(r,makeRig(g,r.b));r.X=box(r);r.hip=r.b.Hips?r.b.Hips.getWorldPosition(v()):null;for(const k in r.rp)if(r.b[k])r.rp[k]=r.b[k].getWorldPosition(v());for(const k in r.rm)r.rm[k]=r.b[k].matrixWorld.clone();r.fitted={av:avatar.item.id,q,a,b,body:!!body,feet:A0};for(const m of r.meshes)if(m.isSkinnedMesh){const y=[];const P=live(m);for(let i=1;i<P.length;i+=3)y.push(P[i]);y.sort((a,b)=>a-b);m.userData.sole=y[y.length*.012|0]}match(r);region(r);r.spring=new Springs(r);par.add(g);r.meshes.forEach(m=>m.castShadow=wide);refit(r);lines(r);hide();say('옷에 가려진 부분을 정리하는 중…',0);await new Promise(q=>setTimeout(q,20));mask(true);poseAll()}
+const BODYW=new Set('body skin face hair head eye eyes ear ears tail nail nails tooth teeth tongue brow eyebrow eyelash lash hand foot kemomimi horn wing 素体 顔 髪 耳 尻尾'.split(' ')),INNER=/under|inner|bra(?![ci])|lingerie|下着|パンツ/i;
+const words=n=>n.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().split(/[^a-z\u3040-\u9fff]+/),CLO=/cloth|dress|outfit|costume|wear|服|衣/i,isBody=m=>!(m.userData.src.length===1&&CLO.test(m.userData.src[0].name))&&(words(m.name).some(w=>BODYW.has(w))||m.userData.src.some(x=>words(x.name).some(w=>BODYW.has(w)))&&!m.userData.src.some(x=>CLO.test(x.name)));
+function hide(){if(avatar?.masked&&!outfits.some(r=>r.fitted)){mask(false);feet();setPose(avatar)}for(const r of[avatar,...outfits]){if(!r)continue;for(const m of r.meshes)m.userData.auto=false}
+ if(avatar&&avatar.strip!==false&&outfits.length){const cov=new Set;for(const o of outfits)for(const m of o.meshes){const d=m.userData;if((d.user??d.base)===false)continue;for(const g of d.reg||[])if(g==='Torso'?d.h>.16&&d.w>.12:g==='Leg'?d.h>.15:g==='Head'?d.w>.1:g==='Foot')cov.add(g)}
+  if(cov.has('Torso'))cov.add('Arm');avatar.hid=0;for(const m of avatar.meshes){const d=m.userData,g=d.reg||[];if(INNER.test(m.name)?cov.has('Torso')&&!isBody(m):!isBody(m)&&g.length&&!d.headish&&(g[0]!=='Head'&&cov.has(g[0])||g.includes('Torso')&&cov.has('Torso'))||d.headish&&!isBody(m)&&cov.has('Head')){d.auto=true;if(d.base)avatar.hid++}}}
+ if(avatar){const bare=avatar.meshes.some(m=>m.userData.auto&&m.userData.base);for(const m of avatar.meshes)if(isBody(m)&&!m.userData.headish)for(const i in m.userData.pre||{})if(m.morphTargetInfluences&&+m.userData.pre[i]>0&&(m.morphTargetInfluences[i]===(m.userData.bare?0:m.userData.pre[i])))m.morphTargetInfluences[i]=bare?0:m.userData.pre[i];avatar.meshes.forEach(m=>m.userData.bare=bare)}
+ for(const r of[avatar,...outfits])if(r)for(const m of r.meshes){const d=m.userData;m.visible=d.user??(d.base&&!d.auto)}dirty=true}
+
+// ---------- 어떤 모델·설정을 쓸지 고르기 ----------
+const ALIAS=[['しなの','shinano','시나노'],['マヌカ','manuka'],['桔梗','kikyo'],['セレスティア','selestia'],['ミルティナ','milltina'],['シフォン','chiffon'],['ショコラ','chocolat'],['ルルネ','rurune'],['萌','moe'],['森羅','shinra'],['瑞希','mizuki'],['ラスク','rusk'],['舞夜','maya'],['狛乃','komano'],['水瀬','minase'],['まめひなた','mamehinata'],['薄荷','hakka'],['キプフェル','kipfel'],['真冬','mafuyu'],['ラムネ','ramune'],['ライム','lime'],['ミルフィ','milfy'],['エク','eku'],['プラム','plum'],['しお','shio'],['いちご','ichigo'],['airi','アイリ','愛莉']];
+const STOP=new Set('assets avatar avatars fbx prefab prefabs model models body ver version unity package main base costume clothes outfit texture material vrchat vrm cloth free'.split(' '));
+function tokens(){if(!avatar)return[];const t=new Set((avatar.item.name+'/'+avatar.f.name).toLowerCase().split(/[^a-z\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]+/).filter(x=>x.length>(/[a-z]/.test(x)?3:0)&&!STOP.has(x)));for(const a of ALIAS)if(a.some(x=>t.has(x)))a.forEach(x=>t.add(x));return[...t]}
+const hits=(s,t)=>t.reduce((n,x)=>n+(s.toLowerCase().includes(x)?1:0),0);
+function plan(item,files){const all=files.filter(f=>MODEL.test(ext(f.name))),P=prefabs(files),t=item.kind==='outfit'?tokens():[],nm=item.name.toLowerCase();let f=all.find(m=>m.name===item.model);
+ if(!f){const has=new Set(P.map(p=>p.fbx.name));f=all.slice().sort((a,b)=>/quest/i.test(a.name)-/quest/i.test(b.name)||hits(b.name,t)-hits(a.name,t)||(item.kind==='avatar'?/素体|sotai|nude/i.test(a.name)-/素体|sotai|nude/i.test(b.name):0)||has.has(b.name)-has.has(a.name)||size(b)-size(a))[0]}
+ return{all,f,P:f?P.filter(p=>p.fbx===f):[]}}
+function rank(r){const t=r.kind==='outfit'?tokens():[r.name.toLowerCase()];const def=new Set(Object.values(r.link||{})),dm=p=>{const M=p.parts.flatMap(q=>Object.values(q.ov).flatMap(o=>Object.values(o.m)));return M.length&&def.size?M.filter(g=>def.has(g)).length/M.length*2:0};const alien=p=>{if(r.kind!=='outfit'||!t.length)return 0;const w=(p.dir.split(' / ').pop()||'').toLowerCase();if(!w||hits(w,t))return 0;return ALIAS.some(a=>a.some(x=>w.includes(x)))?3:/[a-z]{4,}|[\u3040-\u30ff]{2,}/.test(w)?1:0};const sc=p=>dm(p)-alien(p)+hits(p.path.split('/').slice(-3).join('/'),t)*4+(r.kind==='outfit'&&avatar&&Math.abs(p.scale/r.auto-1)<.02?5:0)-(/original|template|_base/i.test(p.name)?3:0)+(r.kind==='avatar'&&p.name.toLowerCase()===r.name.toLowerCase()?6:0)-(/素体|sotai/i.test(p.name)?1:0);return r.presets.slice().sort((a,b)=>sc(b)-sc(a))[0]||null}
+
+// ---------- 옷장 ----------
+let chain=Promise.resolve(),work=0;const busy=f=>chain=chain.then(()=>{work++;return f()}).catch(e=>{console.error(e);say(/[가-힣].*요\.$/.test(e.message)?e.message:'파일을 열지 못했어요. 압축이 깨졌거나 지원하지 않는 형식일 수 있어요.',7000)}).finally(()=>{work--;remember()});
+let sel=null;const idle=new Map,tick=q=>say('파일을 읽는 중… '+q+'%',0);let stack=false;
+// 직접 맞춘 값(크기·위치·부위·쉐이프키·텍스처)
+const cutKey=r=>r.item.id+'|'+(avatar?.item.id||'')+'|'+(r.fitted?1:0);
+const cfg=r=>({auto:!!r.fitted,cut:!!r.cut,fit:{...r.fit},pull:r.pull.value,slot:r.slot,strip:r.strip,pre:r.picked||r===avatar?r.preset?.guid:undefined,user:r.meshes.flatMap((m,i)=>m.userData.user===undefined?[]:[[i,m.userData.user]]),keys:{...r.keys},texs:{...r.texs}});
+async function apply(r,c){r.fit={...fit0(),...c.fit};if(c.pull!==undefined)r.pull.value=c.pull;if(c.strip!==undefined)r.strip=c.strip;if(r.loose&&c.slot){r.slot=c.slot}for(const[i,b]of c.user||[])if(r.meshes[i])r.meshes[i].userData.user=b;r.keys={...c.keys};useKeys(r);r.texs={...c.texs};for(const m of r.mats){const n=r.texs[m.name],x=n&&r.imgs.find(i=>i.name===n);if(x){setMap(m,await r.getTex(x));m.userData.img=n}}match(r);refit(r);if(c.auto&&!r.fitted)await doFit(r).then(()=>{r.fit={...fit0(),...c.fit};refit(r)});if(c.cut&&!r.cut&&avatar)await recut(r)}
+async function recut(r){const s=await loadCut(cutKey(r));if(!s)return;applyDiff(r,s);r.cut=s;lines(r);if(r.fitted){mask(true);poseAll()}dirty=true}
+const setKey=(r,n,x)=>r.meshes.forEach(m=>{const i=m.morphTargetDictionary?.[n];if(i!==undefined)m.morphTargetInfluences[i]=x}),useKeys=r=>{for(const n in r.keys||{})setKey(r,n,r.keys[n])};
+const recipe=()=>avatar||outfits.length?{av:avatar?.item.id,avp:avatar?.preset?.guid,avc:avatar&&cfg(avatar),outs:outfits.map(r=>[r.item.id,r.preset?.guid,cfg(r)]),pose,face}:null;
+const remember=()=>{try{localStorage.setItem('fit-last',JSON.stringify(recipe()))}catch{}for(const r of worn()){const k=r===avatar?'self':avatar?.item.id||'';const c=cfg(r);if(!r.item.gone&&JSON.stringify(r.item.cfg?.[k])!==JSON.stringify(c)){(r.item.cfg??={})[k]=c;Shelf.put(r.item)}}};
+const worn=()=>[avatar,...outfits].filter(Boolean);
+function free(r){r.meshes.forEach(m=>m.geometry.dispose());for(const e of r.mat.values()){e.m.dispose();e.m.userData.line?.dispose()}for(const e of r.tex.values())e.p.then(t=>{t?.dispose();t?.image?.close?.()})}
+function park(r){stand.remove(r.root);rigs.splice(rigs.indexOf(r),1);idle.set(r.item.id,r);while(idle.size>3){const[k,o]=idle.entries().next().value;idle.delete(k);free(o)}}
+// 신발이 바닥에 묻히지 않게 전체를 들어 올린다
+function lift(){let lo=9,hi=0;const isS=(r,m)=>r.fitted&&m.visible&&m.userData.reg?.[0]==='Foot'&&m.userData.h>.03&&m.userData.reg.length===1,shoe=avatar?.shod&&avatar.masked&&outfits.some(r=>r.meshes.some(m=>isS(r,m)));for(const r of worn())for(const m of r.meshes)if(m.visible&&m.userData.lo!==undefined){const y=r.root.position.y,k=r.root.scale.x;if(!r.loose&&(!shoe||isS(r,m)))lo=Math.min(lo,y+(m.userData.sole??m.userData.lo)*k);hi=Math.max(hi,y+m.userData.hi*k)}stand.position.y=lo<9?Math.max(-.1,Math.min(.25,-lo)):0;stand.updateMatrixWorld(true);return hi+stand.position.y}
+function floor(){const on=worn().length>0;blob.visible=on;ground.visible=on&&wide}
+async function wear(item,o={}){let r=!o.fresh&&idle.get(item.id);const isAv=item.kind==='avatar',c=o.cfg||item.cfg?.[isAv?'self':avatar?.item.id||''];if(!isAv&&!c&&r)r.fit=fit0(),r.loose&&(r.slot=undefined);if(r&&(r.fitted||r.cut)&&(r.fitted&&r.fitted.av!==avatar?.item.id||!!r.fitted!==!!c?.auto||!!r.cut!==!!c?.cut||r.cut)){idle.delete(item.id);free(r);r=null}
+ if(r&&!isAv&&r.models.length>1&&!item.model&&r.forAv!==avatar?.item.id){idle.delete(item.id);free(r);r=null}
+ if(r)idle.delete(item.id);else{const old=idle.get(item.id);if(old){idle.delete(item.id);free(old)}say(isAv?'아바타를 준비하는 중…':'입히는 중…',0);await new Promise(q=>setTimeout(q,30));const files=await Shelf.files(item.id);if(!files)throw Error('저장된 파일을 찾지 못했어요. 파일을 다시 열어주세요.');const p=plan(item,files);if(!p.f)throw Error('3D 모델을 찾지 못했어요. 재질 파일만 있으면 옷 파일과 함께 골라주세요.');r=await loadModel(p.f,files,item.kind);r.item=item;r.models=p.all;r.presets=p.P;place(r,isAv);r.meshes.forEach(m=>m.castShadow=wide)}
+ if(isAv){unface();if(avatar)park(avatar);avatar=r}else{if(r.loose&&!item.acc)item.acc=true;if(!item.acc&&!stack&&!o.keep)for(const x of outfits.filter(x=>!x.item.acc))park(x),outfits=outfits.filter(y=>y!==x);outfits.push(r);sel=item.id}
+ stand.add(r.root);rigs.push(r);
+ if(isAv){{const w=(o.preset||c?.pre)&&r.presets.find(p=>p.guid===(o.preset||c.pre));if(w?w!==r.preset:!r.preset)await setPreset(r,w||rank(r));if(c)await apply(r,c)}
+  for(const x of[...outfits])if(x.fitted||x.cut||x.models.length>1&&!x.item.model&&x.forAv!==item.id&&plan(x.item,await Shelf.files(x.item.id)||[]).f?.name!==x.f.name){off(x);await wear(x.item,{fresh:true,keep:true})}
+  for(const x of outfits){x.forAv=item.id;if(!x.picked&&x.presets.length)await setPreset(x,rank(x));else{match(x);refit(x)}const f=x.item.cfg?.[item.id];if(f){x.fit={...fit0(),...f.fit};if(x.loose&&f.slot)x.slot=f.slot;const w=f.pre&&x.presets.find(p=>p.guid===f.pre);if(w&&w!==x.preset){x.picked=true;await setPreset(x,w)}match(x);refit(x);if(f.auto&&!x.fitted){await doFit(x);x.fit={...fit0(),...f.fit};refit(x)}if(f.cut&&!x.cut)await recut(x)}else if(x.loose){x.fit=fit0();match(x);refit(x)}}setFace(face)}
+ else{r.forAv=avatar?.item.id;match(r);const pw=o.preset||c?.pre,want=pw&&r.presets.find(p=>p.guid===pw);if(want)r.picked=c?!!c.pre:true;if(want||!r.preset||!r.picked)await setPreset(r,want||rank(r));else refit(r);if(c)await apply(r,c)}
+ hide();if(!item.thumb||item.tv!==2||o.fresh){item.thumb=snap(r);item.tv=2;Shelf.put(item)}floor();frame()}
+async function setPreset(r,p){const f=r===avatar&&face;if(f)unface();r.preset=p;await r.paint(p);useKeys(r);if(f)setFace(f);if(r.kind==='outfit')match(r);refit(r);hide()}
+function off(r){if(r===avatar)unface();park(r);if(r===avatar){avatar=null;outfits.forEach(x=>{match(x);refit(x)})}else outfits=outfits.filter(x=>x!==r);hide();floor();frame()}
+const toggle=item=>busy(async()=>{const r=worn().find(x=>x.item===item);if(r){if(r===avatar)return;off(r)}else await wear(item);panel();say('')});
+const snap=r=>set.plain(()=>{const f=r===avatar&&face;if(f)unface();try{return snap1(r)}finally{if(f)setFace(f)}});
+function snap1(r){const wo=outfits,av=r===avatar;if(av){outfits=[];hide()}const sc=new T.Scene(),par=r.root.parent;rest0();sc.add(r.root);r.root.updateMatrixWorld(true);const b=new T.Box3();r.meshes.forEach(m=>(m.userData.base!==false)&&b.expandByObject(m,true));let o=b.getCenter(v()),z=b.getSize(v()),h=Math.max(z.x*(av?.5:r.loose?1.3:.66),z.y)*(r.loose?.6:.53);
+ if(av&&r.b.Head){const p=r.b.Head.getWorldPosition(v());h=.27;o.set(p.x,p.y+.075,p.z)}
+ const cm=new T.OrthographicCamera(-h*(av?1:.8),h*(av?1:.8),h,-h,.01,30);cm.position.set(o.x+(av?1:.7),o.y+.3,o.z+5);cm.lookAt(o);cm.updateMatrixWorld();light.value.copy(world).transformDirection(cm.matrixWorldInverse);
+ const pr=R.getPixelRatio(),s=R.getSize(new T.Vector2()),W=av?240:256,H=av?240:320;R.setPixelRatio(1);R.setSize(W,H,false);R.render(sc,cm);const u=R.domElement.toDataURL('image/webp',.88);R.setPixelRatio(pr);R.setSize(s.x,s.y);par?.add(r.root);if(av){outfits=wo;hide()}dirty=true;return u}
+// 옷 압축 파일을 여러 개 고르면 한 벌씩 나누고, 재질만 든 파일은 이름이 비슷한 옷에 붙인다
+async function split(list){if(list.length<2)return[[list,await readAll(list,tick)]];const L=[];for(const f of list)L.push([[f],await readAll([f],tick)]);const arc=f=>/\.(zip|unitypackage)$/i.test(f.name),has=x=>x[1].some(f=>MODEL.test(ext(f.name))),M=L.filter(x=>arc(x[0][0])&&has(x));if(M.length<2)return[[list,L.flatMap(x=>x[1])]];
+ const same=(a,b)=>{const p=key(nice(a[0][0].name)),q=key(nice(b[0][0].name));let i=0;while(i<p.length&&p[i]===q[i])i++;return i};for(const x of L)if(!M.includes(x)){const b=M.slice().sort((p,q)=>same(q,x)-same(p,x));for(const m of same(b[0],x)>4?[b[0]]:M){m[1]=[...m[1],...x[1]]}}return M}
+const openFiles=(list,kind,to,acc)=>list.length&&busy(async()=>{say('파일을 읽는 중…',0);const G=kind==='outfit'&&!to?await split(list):[[list,await readAll(list,tick)]];let bad=0;for(const[l,f]of G)try{await openOne(l,f,kind,to,acc)}catch(e){if(G.length<2)throw e;console.error(e);bad++}if(G.length>1)say(`${G.length-bad}벌을 옷장에 넣었어요.`+(bad?` ${bad}개는 열지 못했어요.`:''),5000)});
+const openOne=async(list,files,kind,to,acc)=>{const has=files.some(f=>MODEL.test(ext(f.name)));
+ if(!has){const t=to||(kind==='outfit'?outfits.at(-1):avatar);if(!t||!files.length)throw Error('3D 모델을 찾지 못했어요. 재질 파일만 있으면 옷 파일과 함께 골라주세요.');const old=await Shelf.files(t.item.id),seen=new Set(old.map(f=>f.guid||f.name)),all=[...old,...files.filter(f=>!seen.has(f.guid||f.name))];await Shelf.put(t.item,all);const keep=t.picked&&t.preset?.guid;off(t);await wear(t.item,{fresh:true,preset:keep,keep:true});panel();return say('재질을 연결했어요.')}
+ const big=[...list].sort((a,b)=>/material|texture|psd/i.test(a.name)-/material|texture|psd/i.test(b.name)||b.size-a.size)[0],item={id:'i'+Date.now()+Math.random().toString(36).slice(2,6),kind,name:big.name.replace(/\.\w+$/,''),at:Date.now(),...(acc?{acc:true}:{})},ok=await Shelf.put(item,files);
+ try{await wear(item,{fresh:true})}catch(e){await Shelf.del(item.id);panel();throw e}if(kind==='avatar'){item.label=nice(avatar.name);Shelf.put(item)}panel();const r=outfits.at(-1);
+ say((kind==='avatar'?(outfits.length?'아바타를 열었어요.':'아바타를 열었어요. 이제 옷을 추가해보세요.'):!avatar?'옷을 열었어요. 아바타도 열면 입혀볼 수 있어요.':r.loose?`${r.slot}에 붙였어요. 끌어서 옮길 수 있어요.`:gap(r)>.04?'다른 아바타용 옷 같아요.':'옷을 입혔어요.')+(ok?'':' 저장 공간이 부족해서 창을 닫으면 사라져요.'),4500)};
+const redo=(c,quiet)=>busy(async()=>{const A=Shelf.get(c.av);if(c.av&&!A&&!quiet)throw Error('이 사진의 아바타를 옷장에서 지워서 다시 입힐 수 없어요. 지금 코디는 그대로예요.');for(const r of[...outfits])off(r);pose=P[c.pose]?c.pose:pose;face=FACE[c.face]?c.face:'';if(A){if(A!==avatar?.item)await wear(A,{preset:c.avp,cfg:c.avc});else{const w=avatar.presets.find(p=>p.guid===c.avp);if(w&&w!==avatar.preset)await setPreset(avatar,w);avatar.meshes.forEach(m=>m.userData.user=undefined);if(c.avc)await apply(avatar,c.avc)}}let lost=0;for(const[id,p,f]of c.outs||[]){const i=Shelf.get(id);try{if(!i)throw 0;await wear(i,{preset:p,cfg:f,keep:true})}catch(e){lost++}}setFace(face);poseAll();hide();panel();say(lost?`파일이 없는 옷 ${lost}벌은 빼고 입혔어요.`:'')});
+
+// ---------- 화면 ----------
+let uid=0,openAdj=new Set;
+const nice=n=>n.replace(/^[\d._\s-]+/,'').replace(/[_\s-]*(v|ver|version)?[._]*\d+([._]\d+)+.*$/i,'').replace(/^_*(costume|free)_+/i,'').replace(/_+/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/\s*(full)$/i,'').replace(/\s+/g,' ').trim()||n;
+const title=i=>i.label||nice(i.name);
+const row=(t,c)=>el('label',{className:'f'},el('span',{textContent:t}),c);
+const range=(t,min,max,val,fn)=>row(t,el('input',{type:'range',id:'r'+uid++,min,max,step:(max-min)/200,value:val,oninput(){fn(+this.value);dirty=true}}));
+const pickOne=(opts,cur,fn)=>el('select',{id:'s'+uid++,onchange(){fn(this.value)}},...opts.map(([k,n])=>el('option',{value:k,textContent:n,selected:k===cur})));
+const picker=(text,cls,fn)=>el('label',{className:cls},text,el('input',{type:'file',multiple:true,id:'p'+uid++,onchange(){fn([...this.files]);this.value=''}}));
+const sure=(t,fn)=>{let on=0;const b=el('button',{className:'link',textContent:t,onclick(){if(on++)return fn();b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{on=0;b.textContent=t},5000)}});return b};
+const tile=(i,on,bad)=>press(el('button',{className:'it',title:i.name,onclick(){toggle(i)}},el('i',{},el('img',{src:i.thumb||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',alt:''})),el('span',{textContent:title(i)}),bad?el('em',{textContent:'안 맞음'}):null),on);
+const plus=(t,kind)=>{const l=picker('','it',f=>openFiles(f,kind==='acc'?'outfit':kind,null,kind==='acc'));l.prepend(el('i',{textContent:'+'}),el('span',{textContent:t}));return l};
+const HEX={black:'#26262a',white:'#f7f7f5',blue:'#3f6fc4',sky:'#9ccbea',skyblue:'#9ccbea',lightblue:'#a9d2ee',soda:'#8fd6e4',aqua:'#7fd8d8',navy:'#26365f',red:'#c23340',pink:'#f0a3bb',lightpink:'#f6c6d3',vividpink:'#ea4f8b',hotpink:'#ea4f8b',purple:'#8059b0',violet:'#7b56c2',lavender:'#bda9e0',green:'#4f8a5b',mint:'#a5dcc8',yellow:'#f1cf55',lemon:'#f7e682',raspberry:'#b8305c',wine:'#6e2138',rose:'#d98a97',khaki:'#8b8558',camel:'#b88a5b',charcoal:'#45474b',turquoise:'#4fb8b5',lime:'#b5d45a',peach:'#f5bfa0',lilac:'#cbb6e3',orange:'#ec8f43',brown:'#855a3c',choco:'#5a3a2b',beige:'#dcc7a5',ivory:'#f1ead9',cream:'#f3e8cf',gray:'#96979b',grey:'#96979b',silver:'#c5c8cc',gold:'#cfa94f',黒:'#26262a',白:'#f7f7f5',青:'#3f6fc4',赤:'#c23340',ピンク:'#f0a3bb',緑:'#4f8a5b',紫:'#8059b0',茶:'#855a3c',灰:'#96979b'};
+const hue=n=>{const k=n.toLowerCase().replace(/[\s_-]+/g,'');if(HEX[k])return HEX[k];for(const a in HEX)if(k.startsWith(a)&&HEX[k.slice(a.length)])return`linear-gradient(135deg,${HEX[a]} 50%,${HEX[k.slice(a.length)]} 50%)`;return null};
+// 이름 앞의 공통 부분(상품명, 아바타명)은 떼고 다른 부분만 보여준다
+function short(L){if(L.length<2)return L.map(nice);const W=L.map(n=>n.split(/(?<=[_\s-])|(?<=[a-z\d])(?=[A-Z])/));let i=0;while(W.every(w=>w.length>i+1&&w[i]===W[0][i]))i++;return W.map(w=>w.slice(i).join('').replace(/_+/g,' ').trim())}
+const swap=(r,p)=>p&&busy(async()=>{r.picked=true;r.texs={};say('바꾸는 중…',0);await setPreset(r,p);frame();panel();say('')});
+function options(r,w){const P=r.presets,cur=r.preset;if(P.length<2)return false;const dirs=[...new Set(P.map(p=>p.dir))].filter(d=>d||P.every(p=>!p.dir)),last=dirs.map(d=>d.split(' / ').pop()),dn=new Set(last).size===last.length?last:dirs;
+ if(dirs.length>1){const go=d=>swap(r,P.find(p=>p.dir===d&&p.name===cur?.name)||P.find(p=>p.dir===d));w.append(el('div',{className:'lab'},el('b',{textContent:r.kind==='outfit'?'체형':'종류'})),dirs.length>9?pickOne(dirs.map((d,i)=>[d,dn[i]]),cur?.dir,go):el('div',{className:'chips'},...dirs.map((d,i)=>press(el('button',{textContent:dn[i]||'기본',onclick(){go(d)}}),d===cur?.dir))))}
+ const L=P.filter(p=>p.dir===(cur?.dir??dirs[0]));if(L.length>1){const n=short(L.map(p=>p.name)),c=n.map(hue),dots=c.filter(Boolean).length>=n.length*.6;w.append(el('div',{className:'lab'},el('b',{textContent:dots?'색':'종류'}),el('span',{textContent:dots?n[L.indexOf(cur)]||'':''})),dots?el('div',{className:'dots'},...L.map((p,i)=>{const d=el('i');d.style.background=c[i];return press(el('button',{title:n[i],className:c[i]?'':'t',ariaLabel:n[i],onclick(){swap(r,p)}},c[i]?d:n[i]),p===cur)})):L.length>14?pickOne(L.map((p,i)=>[p.guid,n[i]]),cur?.guid,g=>swap(r,P.find(p=>p.guid===g))):el('div',{className:'chips'},...L.map((p,i)=>press(el('button',{textContent:n[i],onclick(){swap(r,p)}}),p===cur))))}
+ return true}
+function adjust(r,extra){const id=r.item.id,av=r===avatar,box=el('details',{className:'adj',open:openAdj.has(id),ontoggle(){this.open?openAdj.add(id):openAdj.delete(id)}},el('summary',{textContent:av?'아바타 세부 조정':'세부 조정'})),det=(t,...k)=>box.append(el('details',{},el('summary',{textContent:t}),...k));
+ box.append(row('이름',el('input',{className:'q',id:'n'+uid++,value:title(r.item),onchange(){r.item.label=this.value.trim();Shelf.put(r.item);panel()}})));
+ if(av)options(r,box);
+ if(r.models.length>1)box.append(row('모델 파일',pickOne(r.models.map(m=>[m.name,stem(m.name)]),r.f.name,n=>busy(async()=>{r.item.model=n;Shelf.put(r.item);if(av){avatar=null;park(r)}else off(r);await wear(r.item,{fresh:true,keep:true});panel();say('')}))));
+ if(av&&outfits.length)box.append(row('겹치는 기본 옷 숨기기',el('input',{type:'checkbox',id:'c'+uid++,checked:r.strip!==false,onchange(){r.strip=this.checked;hide();panel()}})));
+ if(!av&&!(r.loose&&avatar))det('크기와 위치',range('크기',.7,1.3,r.fit.s,x=>{r.fit.s=x;refit(r)}),range('위아래',-.3,.3,r.fit.y,x=>{r.fit.y=x;refit(r)}),range('좌우',-.3,.3,r.fit.x,x=>{r.fit.x=x;refit(r)}),range('앞뒤',-.2,.2,r.fit.z,x=>{r.fit.z=x;refit(r)}),range('뚫림 막기',0,.05,r.pull.value,x=>{r.pull.value=x}));
+ det('부위 보이기',...r.meshes.map(m=>row(m.name||'이름 없음',el('input',{type:'checkbox',id:'c'+uid++,checked:m.visible,onchange(){m.userData.user=this.checked;hide()}}))));
+ if(r.imgs.length)det('텍스처',...r.mats.map(m=>row(m.name||'재질',pickOne([['',m.userData.own?'파일에 든 텍스처':'없음'],...r.imgs.map(x=>[x.name,base(x.name)])],m.userData.img,n=>busy(async()=>{const x=r.imgs.find(i=>i.name===n);setMap(m,x?await r.getTex(x):null);m.userData.img=n;(r.texs??={})[m.name]=n;r.gc();dirty=true})))));
+ const K={};r.meshes.forEach(m=>m.morphTargetDictionary&&Object.entries(m.morphTargetDictionary).forEach(([n,i])=>(K[n]??=[]).push([m,i])));const names=Object.keys(K);
+ if(names.length){const pri=/shrink|hide|breast|縮|heel|toe|off$/i,l=el('div'),val=n=>K[n][0][0].morphTargetInfluences[K[n][0][1]],q=el('input',{className:'q',id:'q'+uid++,placeholder:'이름으로 찾기',ariaLabel:'쉐이프키 찾기',oninput(){fill()}}),fill=()=>l.replaceChildren(...names.filter(n=>n.toLowerCase().includes(q.value.toLowerCase())).sort((a,b)=>(val(b)>0)-(val(a)>0)||pri.test(b)-pri.test(a)).slice(0,30).map(n=>range(n,0,1,val(n),x=>{(r.keys??={})[n]=x;K[n].forEach(([m,i])=>m.morphTargetInfluences[i]=x)})));fill();det('쉐이프키',q,l)}
+ box.append(el('div',{className:'row'},sure(av?'이 아바타 지우기':'옷장에서 지우기',()=>busy(async()=>{off(r);const o=idle.get(id);if(o){idle.delete(id);free(o)}r.item.gone=true;await Shelf.del(id);panel()}))));return box}
+// ---------- 다듬기 붓 ----------
+let edit=null;const TOOL={pull:'당기기',push:'밀기',smooth:'매끈하게'};
+const startEdit=r=>busy(async()=>{say('다듬을 준비를 하는 중…',0);await new Promise(q=>setTimeout(q,30));const p0=pose;pose='팔 벌리기';poseAll();stand.updateMatrixWorld(true);const B=flesh();edit={r,p0,tool:'pull',size:.05,both:true,k:.8,b:new Brush(r,B.length?skin(B,avatar):null,stand.position.x)};$('bar').hidden=true;document.body.classList.add('edit');$('side').inert=true;$('side').style.opacity=.45;bar3();say('옷을 문질러보세요. 빈 곳을 끌면 화면이 돌아가요.',5000)});
+function bar3(){const E=edit;$('bar3').hidden=!E;$('dot').hidden=true;if(!E)return;$('bar3').replaceChildren(el('div',{},...Object.entries(TOOL).map(([k,n])=>press(el('button',{textContent:n,onclick(){E.tool=k;bar3()}}),E.tool===k)),press(el('button',{textContent:'좌우 같이',onclick(){E.both=!E.both;bar3()}}),E.both)),el('div',{},el('label',{},'붓 크기',el('input',{type:'range',id:'bsz',min:.015,max:.14,step:.005,value:E.size,oninput(){E.size=+this.value}})),el('button',{textContent:'되돌리기',disabled:!E.b.undoL.length,onclick(){E.b.undo();lines(E.r);dirty=true;bar3()}}),el('button',{className:'go',textContent:'완료',onclick:endEdit})))}
+const endEdit=()=>edit&&busy(async()=>{const E=edit,r=E.r;edit=null;bar3();document.body.classList.remove('edit');$('side').inert=false;$('side').style.opacity='';let ok=true;if(E.b.undoL.length){const s=E.b.diff(r.cut||{});r.cut=Object.keys(s).length?s:null;ok=await saveCut(cutKey(r),r.cut);r.meshes.forEach(m=>m.geometry.computeBoundingBox?.());if(r.fitted){say('마무리하는 중…',0);await new Promise(q=>setTimeout(q,20));mask(true)}}pose=E.p0;poseAll();panel();say(ok?'다듬은 모양을 저장했어요.':'다듬었지만 저장하지 못했어요. 창을 닫으면 사라져요.',ok?2500:6000)});
+{const ray=new T.Raycaster,D=R.domElement,at=e=>{const b=D.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);cam.updateMatrixWorld();const t=cam.position.distanceTo(ctl.target);return edit.b.hit(ray.ray,Math.max(.1,t-1.3),t+1.3)},ring=(e,c)=>{const b=$('stage').getBoundingClientRect(),d=$('dot');d.hidden=!c;if(!c)return;const px=edit.size*b.height/(2*Math.tan(FOV/2*Math.PI/180)*cam.position.distanceTo(c))*2;d.style.width=d.style.height=px+'px';d.style.left=e.clientX-b.left+'px';d.style.top=e.clientY-b.top+'px'};let id=null,tm=0,ev=null;
+ const go=()=>{if(id===null||!edit)return;const c=at(ev);if(c){edit.b.dab(edit.tool,c,edit.size,edit.k,edit.both);dirty=true}};
+ $('stage').addEventListener('pointerdown',e=>{if(!edit||e.target!==D||e.button||id!==null||!e.isPrimary)return;const c=at(e);if(!c)return;e.stopPropagation();id=e.pointerId;ev=e;D.setPointerCapture(id);edit.b.begin();ring(e,c);go();tm=setInterval(go,45)},true);
+ $('stage').addEventListener('pointermove',e=>{if(!edit)return;if(id===null){if(e.pointerType==='mouse'&&e.target===D&&!e.buttons)ring(e,at(e));return}if(e.pointerId!==id)return;e.stopPropagation();ev=e;const c=at(e);if(c)ring(e,c)},true);
+ const up=e=>{if(id===null||e.pointerId!==id)return;e.stopPropagation();id=null;clearInterval(tm);if(edit){edit.b.end();bar3();dirty=true}};$('stage').addEventListener('pointerup',up,true);$('stage').addEventListener('pointercancel',up,true)}
+// ---------- 방송용 VRM ----------
+let made=null;
+const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.zip$/,'.vrm'),data:new Blob([made.data])}:{filename:made.name,data:made.blob});say(site?'VRM 파일을 내려받았어요.':'저장했어요. 압축을 풀면 VRM 파일이 나와요.',6000)}catch(e){say(e?.code==='declined'?'저장하지 않았어요. 아래 버튼으로 다시 받을 수 있어요.':e?.code==='too_large'?'이 기기에서 저장하기엔 파일이 너무 커요. 컴퓨터에서 해주세요.':'여기서는 저장할 수 없어요. 컴퓨터 브라우저에서 열어주세요.',6000)}};
+async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={blob:zip('avatar.vrm',out.data),name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
+function saver(){const w=el('section',{className:'sec'},el('h2',{textContent:'내보내기'}),el('p',{className:'fit',textContent:'지금 입은 그대로 방송 프로그램에서 쓰는 VRM 파일로 만들어요. 아바타와 옷의 약관이 VRM 변환을 허용하는지 먼저 확인하고, 만든 파일은 본인만 쓰세요.'}),el('div',{className:'row'},el('button',{className:'go',textContent:'VRM 만들기',onclick(){busy(async()=>{say('VRM으로 만드는 중…',0);await makeVRM();panel();say('다 만들었어요.');if(dl)give()})}}),made&&dl?el('button',{textContent:'다시 받기',onclick:give}):null));
+ if(made){const S=made.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(made.size/1048576).toFixed(0)}MB, 표정·입 모양 ${S.faces.length}개, 흔들리는 부분 ${S.springs}곳`}));if(!dl)w.append(el('p',{className:'fit bad',textContent:'이 화면에서는 파일을 저장할 수 없어요. 컴퓨터 브라우저에서 열어주세요.'}))}return w}
+// 악세서리를 붙일 부위와 위치
+function attach(r){const w=el('div',{className:'sec'}),f=r.fit,go=(k,x)=>{f[k]=x;stick(r);dirty=true},R1=(t,k,a,b)=>range(t,a,b,f[k],x=>go(k,x)),d=Math.PI;
+ w.append(el('div',{className:'lab'},el('b',{textContent:'붙이는 곳'})),el('div',{className:'chips'},...Object.keys(SLOT).map(k=>press(el('button',{textContent:k,onclick(){r.slot=k;r.fit=fit0();match(r);refit(r);remember();panel()}}),k===r.slot))),
+ el('div',{},R1('크기','s',.3,2.5),R1('위아래','y',-.3,.3),R1('앞뒤','z',-.3,.3),R1('좌우','x',-.3,.3)),el('details',{open:openAdj.has('rot'),ontoggle(){this.open?openAdj.add('rot'):openAdj.delete('rot')}},el('summary',{textContent:'돌리기'}),R1('옆으로 돌리기','ry',-d,d),R1('앞뒤로 숙이기','rx',-d,d),R1('좌우로 기울이기','rz',-d,d)),
+ el('div',{className:'row'},el('button',{textContent:'처음 위치로',onclick(){r.fit=fit0();match(r);refit(r);remember();panel()}})),el('p',{className:'fit',textContent:'화면에서 직접 끌어서 옮길 수도 있어요.'}));return w}
+const fkey=e=>e&&e.closest?.('#ui')?e.tagName+(e.type||'')+(e.title||e.ariaLabel||e.textContent||e.closest('label')?.textContent):null;
+function panel(){const fk=fkey(document.activeElement),sl=[...document.querySelectorAll('#ui .strip,#ui .grid')].map(e=>e.scrollLeft);panel1();faces();document.querySelectorAll('#ui .strip,#ui .grid').forEach((e,i)=>e.scrollLeft=sl[i]||0);if(fk)[...document.querySelectorAll('#ui button,#ui input,#ui select')].find(e=>fkey(e)===fk)?.focus({preventScroll:true})}
+function panel1(){const all=Shelf.list(),avs=all.filter(i=>i.kind==='avatar'),cl=all.filter(i=>i.kind==='outfit'&&!i.acc),ac=all.filter(i=>i.kind==='outfit'&&i.acc),U=$('ui'),none=!all.length,sc=$('side').scrollTop;document.body.classList.toggle('empty',none);
+ $('hello').hidden=worn().length>0;$('bar').hidden=!worn().length||!!shoot||!!edit;if(!worn().length&&shoot)shooting(false);if(!none&&!worn().length){$('h1t').textContent='오늘은 누구에게 입혀볼까요?';$('h1p').textContent='옷장에서 아바타를 고르거나 새 파일을 여세요.'}
+ const A=el('section',{className:'sec'},el('div',{className:'top'},el('h2',{textContent:'아바타'})),el('div',{className:'strip',id:'avs'},...avs.map(i=>tile(i,avatar?.item===i)),plus('추가','avatar')));
+ const C=el('section',{className:'sec'},el('div',{className:'top'},el('h2',{textContent:'옷장'}),cl.length>1?el('label',{className:'sw'},el('input',{type:'checkbox',id:'stack',checked:stack,onchange(){stack=this.checked}}),'겹쳐 입기'):null));
+ if(cl.length)C.append(el('div',{className:'grid'},plus('옷 추가','outfit'),...cl.slice().reverse().map(i=>{const r=outfits.find(x=>x.item===i),g=r&&gap(r);return tile(i,r,g>.04)})));
+ else C.append(el('p',{textContent:'옷 파일을 열면 여기에 모여요. 재질(Material) 파일이 따로 있으면 함께 골라주세요.'}),el('div',{},picker('옷 파일 열기','add',f=>openFiles(f,'outfit'))));
+ const D=avatar||cl.length||ac.length?el('section',{className:'sec'},el('div',{className:'top'},el('h2',{textContent:'악세서리'})),el('div',{className:'strip',id:'accs'},...ac.slice().reverse().map(i=>{const r=outfits.find(x=>x.item===i);return tile(i,r,r&&gap(r)>.04)}),plus('추가','acc'))):null;
+ U.replaceChildren(...[A,C,D].filter(Boolean));if(!outfits.some(r=>r.item.id===sel))sel=outfits.at(-1)?.item.id;
+ for(const r of[...outfits].sort((a,b)=>(b.item.id===sel)-(a.item.id===sel))){if(r.item.id!==sel){U.append(el('button',{className:'fold',onclick(){sel=r.item.id;panel()}},title(r.item),el('span',{textContent:'고치기'})));continue}const g=gap(r),w=el('section',{className:'sec'},el('h2',{textContent:title(r.item)}));if(r.loose&&avatar)w.append(attach(r));if(r.fitted){const F=r.fitted,_=0;w.append(el('p',{className:'fit',textContent:'이 아바타에 자동으로 맞췄어요.'+(F.body?' 어색한 곳은 아래 세부 조정에서 다듬을 수 있어요.':' 몸 부위를 찾지 못해서 뼈대만 맞췄어요.')}),el('div',{},el('button',{textContent:'원래 모양으로',onclick(){busy(async()=>{const c={...cfg(r),auto:false,cut:false};saveCut(cutKey(r),null);off(r);await wear(r.item,{fresh:true,keep:true,cfg:c});panel();say('')})}})))}else if(g!==null)w.append(el('p',{className:'fit'+(g>.012?' bad':''),textContent:g<.012?'이 아바타 체형에 맞는 옷이에요.':g<.04?'체형이 조금 달라요. 살짝 뜨거나 뚫릴 수 있어요.':'다른 아바타용 옷 같아요. 몸이 뚫리거나 옷이 뜰 수 있으니 판매 페이지에서 지원 아바타를 확인해 주세요.'}));
+  if(g>.012&&!r.fitted)w.append(el('div',{},el('button',{className:'go',textContent:'자동으로 맞추기',onclick(){busy(async()=>{await doFit(r);frame();panel();say('옷을 맞췄어요. 포즈를 바꿔가며 확인해보세요.')})}})));
+  if(!r.loose&&avatar)w.append(el('div',{className:'row'},el('button',{textContent:'직접 다듬기',onclick(){startEdit(r)}}),r.cut?sure('다듬은 것 지우기',()=>busy(async()=>{saveCut(cutKey(r),null);const c={...cfg(r),cut:false};off(r);await wear(r.item,{fresh:true,keep:true,cfg:c});panel();say('')})):null));
+  if(r.missing.size)w.append(el('div',{className:'sec'},el('p',{className:'fit bad',textContent:'재질 파일이 빠져서 색이 다르게 보여요. 판매 페이지에 Material 파일이 따로 있는지 확인해 주세요.'}),el('div',{},picker('재질 파일 추가','add',f=>openFiles(f,'outfit',r)))));
+  if(!options(r,w)){const cnt={};r.mats.forEach(m=>{const n=m.userData.img;if(n)cnt[n]=(cnt[n]||0)+1});const cur=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(cur){const dir=n=>n.slice(0,n.lastIndexOf('/')),fam=r.imgs.filter(x=>dir(x.name)===dir(cur)&&!noTex.test(base(x.name)));if(fam.length>1)w.append(row('색',pickOne(fam.map(x=>[x.name,nice(stem(x.name))]),cur,n=>busy(async()=>{const x=fam.find(f=>f.name===n);for(const m of r.mats)if(m.userData.img===cur){setMap(m,await r.getTex(x));m.userData.img=n;(r.texs??={})[m.name]=n}r.gc();dirty=true;panel()}))))}}
+  w.append(adjust(r));U.append(w)}
+ if(avatar)U.append(adjust(avatar),saver());$('side').scrollTop=sc}
+
+// ---------- 사진 ----------
+let photos=[],cur=null,dl=null,cmp=null;
+const pic=(p,src=p.src)=>el('img',{src,alt:'코디 사진',className:p.png?'clear':''}),wearIt=p=>{$('big').hidden=true;redo(p.mine)};
+const show=L=>{const two=L.length>1;$('big').firstElementChild.replaceChildren(...L.map(p=>two?el('figure',{},pic(p),p.mine?el('button',{className:'go',textContent:'이걸로 입기',onclick(){wearIt(p)}}):el('span')):pic(p)));cur=two?null:L[0];$('bWear').hidden=!cur?.mine;$('bDel').hidden=!cur;$('bSave').hidden=!cur||!dl;$('big').hidden=false;$('bX').focus()};
+function strip(){$('pics').hidden=!photos.length;$('cmp').hidden=photos.length<2;$('cmp').textContent=cmp?'비교할 사진 두 장을 누르세요':'두 장 비교';$('photos').replaceChildren(...photos.map(p=>press(el('button',{ariaLabel:cmp?'비교할 사진으로 고르기':'사진 크게 보기',onclick(){if(!cmp)return show([p]);cmp=cmp.includes(p)?cmp.filter(x=>x!==p):[...cmp,p];if(cmp.length===2){show(cmp);cmp=null}strip()}},pic(p,p.th||p.src)),cmp?.includes(p))))}
+$('cmp').onclick=()=>{cmp=cmp?null:[];strip()};
+const css=n=>{const i=el('i');i.style.color=`var(${n})`;document.body.append(i);const c=getComputedStyle(i).color;i.remove();return c};
+const RATIO={'3:4':[1536,2048],'1:1':[2048,2048],'16:9':[2048,1152]};let ratio='3:4',clear=false;
+function shooting(on){const r=RATIO[ratio];shoot=on?{w:r[0],h:r[1]}:null;$('bar2').hidden=$('guide').hidden=!on;$('bar').hidden=on||!worn().length;$('guide').classList.toggle('clear',clear);if(on)$('bar2').replaceChildren(...Object.keys(RATIO).map(k=>press(el('button',{textContent:k,onclick(){ratio=k;shooting(true)}}),k===ratio)),press(el('button',{textContent:'투명',title:'배경 없이 찍기',onclick(){clear=!clear;shooting(true)}}),clear),el('button',{id:'snapIt',textContent:'찍기',onclick:take}),el('button',{textContent:'닫기',onclick(){shooting(false)}}));backdrop();frame()}
+// 투명 촬영일 때는 배경과 그림자를 뺀다
+function backdrop(){const c=shoot&&clear;set.light(!c);set.G.visible=!!SETS[set.name].p&&!c;floor();if(c)blob.visible=ground.visible=false;$('stage').classList.toggle('night',!!SETS[set.name].dark&&!c);$('stage').classList.toggle('day',!!SETS[set.name].p&&!SETS[set.name].dark&&!c);dirty=true}
+async function take(){const g=guide(),{w,h}=shoot,pr=R.getPixelRatio(),z=R.getSize(new T.Vector2()),old=vh.value;let src,th;const bg=el('canvas',{width:w,height:h}),q=bg.getContext('2d');
+ try{R.setPixelRatio(1);R.setSize(w,h,false);cam.setViewOffset(g.W,g.H,g.x,g.y,g.w,g.h);vh.value=g.h;cam.updateMatrixWorld();light.value.copy(world).transformDirection(cam.matrixWorldInverse);set.tick(cam,ctl.target,h,headAt(),fxT);R.render(scene,cam);
+  if(!clear&&!SETS[set.name].p){const G=q.createRadialGradient(w/2,h*.44,0,w/2,h*.44,Math.max(w,h)*.6);G.addColorStop(0,css('--glow'));G.addColorStop(1,css('--stage'));q.fillStyle=G;q.fillRect(0,0,w,h)}q.drawImage(R.domElement,0,0);src=clear?bg.toDataURL('image/png'):bg.toDataURL('image/jpeg',.92);const t=el('canvas',{height:208,width:Math.round(208*w/h)}),k=t.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(bg,0,0,t.width,208);th=t.toDataURL(clear?'image/png':'image/jpeg',.85)}
+ finally{cam.clearViewOffset();vh.value=old;R.setPixelRatio(pr);R.setSize(z.x,z.y);dirty=true}
+ const p={id:Date.now(),src,th,png:clear,mine:recipe()};photos.unshift(p);strip();const ok=await Album.put(p);say(ok?'사진을 찍었어요.':'찍었지만 저장하지 못했어요. 창을 닫으면 사라지니 사진을 눌러 내려받아 주세요.',ok?2000:7000)}
+$('shot').onclick=e=>{e.stopPropagation();shut();shooting(true)};
+$('bX').onclick=()=>$('big').hidden=true;
+$('bDel').onclick=()=>{Album.del(cur.id);photos=photos.filter(p=>p!==cur);strip();$('big').hidden=true};
+$('bWear').onclick=()=>wearIt(cur);
+// Claude 안에서는 저장 창을, 일반 웹사이트로 배포했을 때는 브라우저 내려받기를 쓴다
+const site=!window.claude;if(site)dl={save({filename,data}){const u=URL.createObjectURL(data);el('a',{href:u,download:filename}).click();setTimeout(()=>URL.revokeObjectURL(u),60000);return Promise.resolve({status:'saved'})}};else window.claude.use?.('downloads').then(d=>{dl=d;panel()});
+$('bSave').onclick=async()=>{const t=cur.src.slice(5,cur.src.indexOf(';'));try{await dl.save({filename:t==='image/png'?'outfit.png':'outfit.jpg',data:new Blob([Uint8Array.from(atob(cur.src.split(',')[1]),c=>c.charCodeAt(0))],{type:t})})}catch{say('저장하지 않았어요.')}};
+Album.init().then(async L=>{let o=[];try{o=JSON.parse(localStorage.getItem('fit-photos'))||[]}catch{}if(o.length){o=o.map((p,i)=>({...p,id:Date.now()-1000-i}));let ok=true;for(const p of o)ok=await Album.put(p)&&ok;if(ok)try{localStorage.removeItem('fit-photos')}catch{}}photos=[...photos,...o,...L];strip()});
+
+// ---------- 무대 버튼 ----------
+const pops=[['bPose','pPose'],['bSet','pSet']],shut=()=>pops.forEach(([b,p])=>{$(p).hidden=true;$(b).setAttribute('aria-expanded',false)});
+for(const[b,p]of pops)$(b).onclick=e=>{e.stopPropagation();const o=$(p).hidden;shut();$(p).hidden=!o;$(b).setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{if(!e.target.closest('.pop'))shut()});addEventListener('keydown',e=>{if(edit&&(e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();if(edit.b.undo()){dirty=true;bar3()}}if(e.key==='Escape'){shut();if(shoot&&$('big').hidden)shooting(false);$('big').hidden=true}});
+const setP=k=>{pose=k;poseAll();faces();remember();shut()},pickF=k=>{setFace(k);faces();remember();shut()};
+function faces(){const F=Object.keys(FACE).filter(n=>avatar&&faceKeys(n)[0].length);$('pPose').replaceChildren(el('b',{textContent:'포즈'}),...Object.keys(P).map(k=>press(el('button',{textContent:k,onclick(){setP(k)}}),k===pose)),...(F.length?[el('hr'),el('b',{textContent:'표정'}),el('div',{id:'faces'},...['',...F].map(k=>press(el('button',{textContent:k||'기본',onclick(){pickF(k)}}),k===face)))]:[]))}faces();
+const setBg=k=>{set.set(k);const s=SETS[set.name];blob.material.color.set(s.p?s.dark?'#303038':'#8a8078':'#ffffff');ground.material.opacity=set.name==='night'?.35:.2;$('bgn').textContent='배경: '+s.n;$('bgp').hidden=s.l==='#ffffff';$('bgs').replaceChildren(...Object.entries(SETS).map(([n,q])=>{const d=el('i');d.style.background=q.sw;return press(el('button',{title:q.n,ariaLabel:'배경 '+q.n,onclick(e){e.stopPropagation();setBg(n)}},d),n===set.name)}));backdrop();try{localStorage.setItem('fit-bg',set.name)}catch{}};
+$('ui').addEventListener('change',()=>setTimeout(remember,0));
+// 고른 악세서리를 화면에서 끌어 옮기기
+{const ray=new T.Raycaster,at=e=>{const b=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);return ray},hit=e=>{const r=!edit&&outfits.find(x=>x.loose&&x.item.id===sel);if(!r||!avatar)return;const h=at(e).intersectObjects(r.meshes.filter(m=>m.visible),false)[0];return h&&{r,h}};let g=null;const D=R.domElement;
+ $('stage').addEventListener('pointerdown',e=>{if(e.target!==D||e.button||g||!e.isPrimary)return;const q=hit(e);if(!q)return;e.stopPropagation();D.setPointerCapture(e.pointerId);const f=q.r.fit;g={r:q.r,id:e.pointerId,p:new T.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(v()),q.h.point),a:q.h.point.clone(),f:[f.x,f.y,f.z]};D.style.cursor='grabbing'},true);
+ $('stage').addEventListener('pointermove',e=>{if(!g){if(e.pointerType==='mouse'&&!e.buttons&&e.target===D)D.style.cursor=hit(e)?'grab':'';return}if(e.pointerId!==g.id)return;e.stopPropagation();const p=at(e).ray.intersectPlane(g.p,v());if(!p)return;p.sub(g.a);['x','y','z'].forEach((k,i)=>g.r.fit[k]=Math.max(-1,Math.min(1,g.f[i]+p[k])));stick(g.r)},true);
+ const up=e=>{if(!g||e.pointerId!==g.id)return;e.stopPropagation();g=null;D.style.cursor='';remember();panel()};$('stage').addEventListener('pointerup',up,true);$('stage').addEventListener('pointercancel',up,true)}
+$('bView').onclick=()=>{bust=!bust;$('bView').lastElementChild.textContent=bust?'전신':'상반신';frame()};
+const tog=()=>{press($('sway'),sway).textContent='흔들림 '+(sway?'켜짐':'꺼짐');press($('line'),lineOn).textContent='외곽선 '+(lineOn?'켜짐':'꺼짐')};tog();
+$('line').onclick=()=>{lineOn=!lineOn;tog();rigs.forEach(lines)};$('sway').onclick=()=>{sway=!sway;tog();if(!sway){rest0();rigs.forEach(r=>r.spring?.still());dirty=true}};
+$('fH').onchange=()=>{openFiles([...$('fH').files],'avatar');$('fH').value=''};
+const over=(e,on)=>{e.preventDefault();$('stage').classList.toggle('on',on)};addEventListener('dragover',e=>over(e,true));addEventListener('dragleave',e=>e.relatedTarget||over(e,false));addEventListener('drop',e=>{over(e,false);{const t=e.target.closest?.('#avs')?'avatar':avatar?'outfit':'avatar';openFiles([...e.dataTransfer.files],t,null,!!e.target.closest?.('#accs'))}});
+
+// ---------- 시작 ----------
+let fxT=3;const headAt=()=>avatar?.rp.Head?avatar.rp.Head.clone().multiplyScalar(avatar.k).add(avatar.off).add(v().set(0,.08,0)):v().set(0,1.3,0),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ro.observe($('stage'));strip();{let b='studio';try{b=localStorage.getItem('fit-bg')||b}catch{}setBg(b)}
+let T0=0,last=0;R.setAnimationLoop(ms=>{const dt=Math.min(.05,(ms-last)/1000);last=ms;ctl.update(dt);
+ if(sway&&!work&&!edit&&rigs.length&&ms-T0>15){T0=ms;const t=ms/1000;stand.rotation.set(0,Math.sin(t*.7)*.02,0);stand.updateMatrixWorld(true);const caps=avatar?legCaps(avatar.b):[],n=Math.max(1,Math.min(4,Math.round(dt*60)));for(const r of rigs)for(let i=0;i<n;i++)r.spring?.step(t,caps,stand.quaternion);dirty=true}
+ if(set.fx&&set.G.visible&&!calm&&!work&&rigs.length){fxT+=dt;dirty=true}
+ if(dirty){dirty=false;cam.updateMatrixWorld();set.tick(cam,ctl.target,vh.value*R.getPixelRatio(),headAt(),fxT);light.value.copy(world).transformDirection(cam.matrixWorldInverse);R.render(scene,cam)}});
+let back=null;try{back=JSON.parse(localStorage.getItem('fit-last'))}catch{}
+Shelf.init().then(()=>{panel();if(back?.av&&Shelf.get(back.av)){$('hello').hidden=true;redo(back,true)}});
+</script></body></html>

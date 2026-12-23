@@ -1,0 +1,7 @@
+// 내 옷장: 이 브라우저 안(IndexedDB)에만 저장. 저장이 막힌 환경이면 창을 닫을 때까지만 유지한다.
+let db=null;const mem={meta:new Map,files:new Map},wrap=r=>new Promise((a,b)=>{r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+export async function init(){try{db=await new Promise((a,b)=>{const r=indexedDB.open('fitting-closet',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('files')};r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error);setTimeout(()=>b(Error('timeout')),4000)});for(const m of await wrap(db.transaction('meta').objectStore('meta').getAll()))mem.meta.set(m.id,m)}catch{db=null}return list()}
+export const list=()=>[...mem.meta.values()].sort((a,b)=>a.at-b.at),get=id=>mem.meta.get(id);
+export async function put(meta,files){mem.meta.set(meta.id,meta);if(files)mem.files.set(meta.id,files);if(!db||!files&&mem.files.has(meta.id))return false;/* 파일을 저장하지 못한 옷은 이름만 남기지 않는다 */try{const t=db.transaction(['meta','files'],'readwrite');t.objectStore('meta').put(meta);if(files)t.objectStore('files').put(files,meta.id);await new Promise((a,b)=>{t.oncomplete=a;t.onabort=t.onerror=()=>b(t.error)});if(files)mem.files.delete(meta.id);return true}catch(e){console.warn(e);return false}}
+export async function files(id){return mem.files.get(id)||(db?await wrap(db.transaction('files').objectStore('files').get(id)):null)}
+export async function del(id){mem.meta.delete(id);mem.files.delete(id);if(db)try{const t=db.transaction(['meta','files'],'readwrite');t.objectStore('meta').delete(id);t.objectStore('files').delete(id)}catch{}}
