@@ -1,6 +1,6 @@
 // 배경 세트: 흐린 벽 그림 + 바닥 + 날리는 꽃잎/눈. 전부 코드로 그리고, 아바타에 닿는 빛 색도 함께 바꾼다.
 import * as T from 'three';
-import {tint,world} from './lil.js?v=12.24-8';
+import {tint,world} from './lil.js?v=12.24-9';
 const W=2048,H=1024;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const lin=(g,a,b,...s)=>{const G=g.createLinearGradient(0,a,0,b);s.forEach((c,i)=>G.addColorStop(i/(s.length-1),c));return G};
