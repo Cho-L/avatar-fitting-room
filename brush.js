@@ -1,6 +1,6 @@
 // 다듬기 붓: 입은 옷을 화면에서 문질러 당기기·밀기·매끈하게. 겹친 천은 같이 움직여서 순서가 뒤집히지 않는다
 import * as T from 'three';
-import {live,weld,normals,Grid,depth} from './fit.js?v=12.23-7';
+import {live,weld,normals,Grid,depth} from './fit.js?v=12.23-8';
 const V=()=>new T.Vector3();
 export class Brush{
  constructor(r,body,cx){this.r=r;this.body=body;this.cx=cx;this.undoL=[];this.M=[];const U=[];r.root.updateMatrixWorld(true);
@@ -18,9 +18,12 @@ export class Brush{
  allN(){const N=new Float32Array(this.P.length);for(const q of this.M)N.set(normals(this.P.subarray(q.at*3,(q.at+q.N)*3),q.id,q.m.geometry.index),q.at*3);return N}
  grid(){this.g=new Grid(this.P,.015)}
  // 화면에서 쏜 선이 처음 닿는 천
- hit(ray,near,far){const o=ray.origin,d=ray.direction,P=this.P;let best=null;for(let t=near;t<far;t+=.007){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;const j=this.g.near(x,y,z,1);if(j<0)continue;const q=Math.hypot(P[j*3]-x,P[j*3+1]-y,P[j*3+2]-z);if(q<.013){best=j;break}}return best===null?null:new T.Vector3(P[best*3],P[best*3+1],P[best*3+2])}
+ hit(ray,near,far){if(!this.F){const L=[];for(const q of this.M){const ix=q.m.geometry.index,c=ix?ix.count:q.n,g=i=>q.at+q.id[ix?ix.getX(i):i];for(let t=0;t+2<c;t+=3)L.push(g(t),g(t+1),g(t+2))}this.F=Uint32Array.from(L)}
+  const P=this.P,F=this.F,ox=ray.origin.x,oy=ray.origin.y,oz=ray.origin.z,dx=ray.direction.x,dy=ray.direction.y,dz=ray.direction.z;let best=far,at=-1;
+  for(let t=0;t<F.length;t+=3){const a=F[t]*3,b=F[t+1]*3,c=F[t+2]*3,ax=P[a],ay=P[a+1],az=P[a+2],ux=P[b]-ax,uy=P[b+1]-ay,uz=P[b+2]-az,vx=P[c]-ax,vy=P[c+1]-ay,vz=P[c+2]-az,px=dy*vz-dz*vy,py=dz*vx-dx*vz,pz=dx*vy-dy*vx,D=ux*px+uy*py+uz*pz;if(D>-1e-14&&D<1e-14)continue;const sx=ox-ax,sy=oy-ay,sz=oz-az,u=(sx*px+sy*py+sz*pz)/D;if(u<0||u>1)continue;const qx=sy*uz-sz*uy,qy=sz*ux-sx*uz,qz=sx*uy-sy*ux,v=(dx*qx+dy*qy+dz*qz)/D;if(v<0||u+v>1)continue;const k=(vx*qx+vy*qy+vz*qz)/D;if(k>near&&k<best){best=k;at=t}}
+  this.face=at<0?null:[F[at],F[at+1],F[at+2]];return at<0?null:new T.Vector3(ox+dx*best,oy+dy*best,oz+dz*best)}
  begin(){this.grid();this.N=this.allN();this.snap=new Map}
- ring(c,rad){const L=[],P=this.P;for(let i=0;i<P.length/3;i++){const x=P[i*3]-c.x,y=P[i*3+1]-c.y,z=P[i*3+2]-c.z,d=x*x+y*y+z*z;if(d<rad*rad){const f=1-d/(rad*rad);L.push([i,f*f])}}return L}
+ ring(c,rad){const L=[],P=this.P;for(let i=0;i<P.length/3;i++){const x=P[i*3]-c.x,y=P[i*3+1]-c.y,z=P[i*3+2]-c.z,d=x*x+y*y+z*z;if(d<rad*rad){const f=1-d/(rad*rad);L.push([i,f*f])}}if(!L.length&&this.face){const q=this.face,D=q.map(i=>Math.hypot(P[i*3]-c.x,P[i*3+1]-c.y,P[i*3+2]-c.z)),m=Math.min(...D);q.forEach((i,k)=>D[k]<.15&&L.push([i,.6*m/(D[k]||1e-6)]))}return L}
  dab(kind,c,rad,k,mirror){const S=[c];if(mirror&&Math.abs(c.x-this.cx)>.004)S.push(new T.Vector3(2*this.cx-c.x,c.y,c.z));const done=new Map;
   for(const s of S){const L=this.ring(s,rad),P=this.P;if(!L.length)continue;if(kind==='smooth'){for(const[i,f]of L){const a=this.nc[i],b=this.nc[i+1];if(b-a<2)continue;let x=0,y=0,z=0;for(let j=a;j<b;j++){const q=this.nl[j]*3;x+=P[q];y+=P[q+1];z+=P[q+2]}const n=b-a,w=f*k*.55;this.add(done,i,(x/n-P[i*3])*w,(y/n-P[i*3+1])*w,(z/n-P[i*3+2])*w)}continue}
    // 당기기: 몸까지의 거리를 같은 비율로 줄인다. 비율이 같아서 겹친 순서가 그대로다
