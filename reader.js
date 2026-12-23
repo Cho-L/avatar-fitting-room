@@ -6,6 +6,8 @@ export const IMG=/^(png|jpe?g|webp|bmp|psd|tga)$/,MODEL=/^(fbx|vrm|glb)$/;
 export const base=p=>p.split(/[\\/]/).pop(),ext=p=>(p.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||'',stem=p=>base(p).replace(/\.\w+$/,'');
 export const text=u=>new TextDecoder().decode(u),size=x=>x.data.size??x.data.length;
 const bytes=async b=>new Uint8Array(await b.arrayBuffer());
+// 열 수 없어서 건너뛴 모델 형식 (안내 문구용)
+export const skipped=new Set;const SKIP=/\.(meligo|mrpc|rar|7z|blend\d*|lzh)$/i;
 export async function unzip(blob,cb){
  const from=Math.max(0,blob.size-66000),tl=await bytes(blob.slice(from)),E=new DataView(tl.buffer);let e=tl.length-22;
  while(e>=0&&E.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('압축 파일이 깨졌어요.');
@@ -16,7 +18,7 @@ export async function unzip(blob,cb){
   const fl=D.getUint16(p+8,true),mt=D.getUint16(p+10,true),nl=D.getUint16(p+28,true),xl=D.getUint16(p+30,true),nb=cd.subarray(p+46,p+46+nl);let cs=D.getUint32(p+20,true),us=D.getUint32(p+24,true),lo=D.getUint32(p+42,true),n;
   for(let x=p+46+nl,end=x+xl;x+4<=end;){const id=D.getUint16(x,true),l=D.getUint16(x+2,true);if(id===1){let q=x+4;if(us===0xffffffff)q+=8;if(cs===0xffffffff){cs=Number(D.getBigUint64(q,true));q+=8}if(lo===0xffffffff)lo=Number(D.getBigUint64(q,true))}x+=4+l}
   try{n=new TextDecoder('utf-8',{fatal:true}).decode(nb)}catch{n=new TextDecoder('shift_jis').decode(nb)}
-  p+=46+nl+xl+D.getUint16(p+32,true);if(!WANT.test(n)||/__MACOSX/.test(n))continue;if(fl&1)throw Error('암호가 걸린 압축 파일은 열 수 없어요.');
+  p+=46+nl+xl+D.getUint16(p+32,true);if(!WANT.test(n)||/__MACOSX/.test(n)){const q=n.match(SKIP);if(q)skipped.add(q[1].toLowerCase());continue}if(fl&1)throw Error('암호가 걸린 압축 파일은 열 수 없어요.');
   const h=new DataView(await blob.slice(lo,lo+30).arrayBuffer()),st=lo+30+h.getUint16(26,true)+h.getUint16(28,true),raw=blob.slice(st,st+cs);
   await cb(n,mt===8?await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():raw)}}
 async function unpack(blob,out,tick){
@@ -27,7 +29,7 @@ async function unpack(blob,out,tick){
   if(k==='asset')o.asset=o.name&&!WANT.test(o.name)?null:z<4e5?u.slice():new Blob([u]);else if(k==='asset.meta')o.meta=text(u);else if(k==='pathname'){o.name=text(u).split('\n')[0].trim();if(!WANT.test(o.name))o.asset=null}}
  for(const g in m)if(m[g].name&&m[g].asset)out.push({name:m[g].name,data:m[g].asset,guid:g,meta:m[g].meta})}
 async function collect(name,blob,out,tick){const e=ext(name);if(e==='zip')await unzip(blob,(n,b)=>collect(n,b,out,tick));else if(e==='unitypackage')await unpack(blob,out,tick);else if(WANT.test(name))out.push({name,data:e==='mat'||e==='prefab'?await bytes(blob):blob})}
-export async function readAll(list,tick){const out=[];for(const f of list)await collect(f.name,f,out,tick);
+export async function readAll(list,tick){skipped.clear();const out=[];for(const f of list){const q=f.name.match(SKIP);if(q)skipped.add(q[1].toLowerCase())}for(const f of list)await collect(f.name,f,out,tick);
  const G=new Set(out.filter(x=>x.guid).map(x=>base(x.name)+size(x))),seen=new Set();
  return out.filter(x=>{if(x.guid)return !seen.has(x.guid)&&seen.add(x.guid);return !G.has(base(x.name)+size(x))})}
 // PSD: 레이어를 합친 결과 이미지만 읽는다

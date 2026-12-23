@@ -51,7 +51,7 @@ h1{position:absolute;left:20px;top:16px;font-size:18px;font-weight:600;color:var
 <div id="hello"><svg viewBox="0 0 200 330" aria-hidden="true"><ellipse cx="100" cy="312" rx="62" ry="9" fill="#1f2621" opacity=".2"/><path d="M100 205v98M100 262l-34 46M100 262l34 46" stroke="#1f2621" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M87 28c0-6 26-6 26 0l1 17c2 8 26 9 38 19 7 6 6 18 1 30-5 13-13 22-14 36-1 16 14 34 15 58 1 18-24 26-54 26s-55-8-54-26c1-24 16-42 15-58-1-14-9-23-14-36-5-12-6-24 1-30 12-10 36-11 38-19z" fill="#fafbf9"/><path d="M113 28l1 17c2 8 26 9 38 19 7 6 6 18 1 30-5 13-13 22-14 36-1 16 14 34 15 58 1 18-24 26-54 26 22-6 30-22 28-44-2-18-12-28-10-46 2-20 14-30 10-50-3-14-14-18-15-26z" fill="#d9dfd6"/><ellipse cx="100" cy="27" rx="13" ry="4.5" fill="#a62b45"/><path d="M100 46v166M61 130q39 11 78 0" stroke="#1f2621" stroke-width="1.2" stroke-dasharray="4 4" fill="none" opacity=".55"/><path d="M74 52c-8 40 0 60 2 80M126 52c8 40 0 60-2 80" stroke="#a62b45" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/></svg>
 <h2 id="h1t">내 아바타에 옷을 입혀보세요</h2><p id="h1p">가지고 있는 아바타와 옷 파일을 열면 유니티 없이 바로 볼 수 있어요.</p>
 <label class="go" id="hOpen">아바타 파일 열기<input type="file" id="fH" multiple></label>
-<small>BOOTH에서 받은 zip 그대로 열어도 돼요. unitypackage, FBX, VRM, GLB도 돼요.</small><small>파일은 업로드되지 않고 이 브라우저 안에만 저장돼요.</small><small>옷을 미리 입어보고 방송용 VRM으로 저장하는 도구예요. VRChat에 올리는 파일은 아직 만들지 못해요.</small><small>테스트 버전 · 만든 사람 Cho-L · <a href="https://github.com/Cho-L/avatar-fitting-room/issues" target="_blank" rel="noopener">의견 남기기</a></small></div>
+<small>BOOTH에서 받은 zip 그대로 열어도 돼요. unitypackage, FBX, VRM, GLB도 돼요.</small><small>멜리고를 쓴다면 .meligo로 바꾸기 전 원본(VRM, FBX, unitypackage)을 열어주세요.</small><small>파일은 업로드되지 않고 이 브라우저 안에만 저장돼요.</small><small>옷을 미리 입어보고 방송용 VRM으로 저장하는 도구예요. VRChat에 올리는 파일은 아직 만들지 못해요.</small><small>테스트 버전 · 만든 사람 Cho-L · <a href="https://github.com/Cho-L/avatar-fitting-room/issues" target="_blank" rel="noopener">의견 남기기</a></small></div>
 <button id="oops" hidden>오류 정보 보기</button><button id="fitIt" class="go" hidden>안 맞는 옷이에요. 자동으로 맞추기</button><button id="lastPic" hidden aria-label="방금 찍은 사진 보기"></button><div id="bar" hidden><button id="bPose" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.2"/><path d="M12 8v6.5M12 9.5l-5-3M12 9.5l5 2.5M12 14.5l-3.5 6M12 14.5l3.5 6"/></svg>포즈</button><button id="bView"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></svg><span>상반신</span></button><button id="bSet" aria-expanded="false" aria-label="보기 설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button id="shot"><svg viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>촬영</button></div>
 <div id="guide" hidden></div><div id="bar2" hidden></div><div id="bar3" hidden></div><div id="dot" hidden></div>
 <div class="pop" id="pPose" hidden></div>
@@ -95,17 +95,17 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size} from './reader.js?v=12.23-3';
-import {prefabs,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.23-3';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.23-3';
-import {Springs,legCaps} from './spring.js?v=12.23-3';
-import * as Shelf from './wardrobe.js?v=12.23-3';
-import * as Album from './photos.js?v=12.23-3';
-import {SETS,stageSet} from './bg.js?v=12.23-3';
-import {autofit,skin,sunk,covered,ankles,fingertips,live} from './fit.js?v=12.23-3';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.23-3';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.23-3';
-const VER='12.23-3';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped} from './reader.js?v=12.23-4';
+import {prefabs,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.23-4';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.23-4';
+import {Springs,legCaps} from './spring.js?v=12.23-4';
+import * as Shelf from './wardrobe.js?v=12.23-4';
+import * as Album from './photos.js?v=12.23-4';
+import {SETS,stageSet} from './bg.js?v=12.23-4';
+import {autofit,skin,sunk,covered,ankles,fingertips,live} from './fit.js?v=12.23-4';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.23-4';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.23-4';
+const VER='12.23-4';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -313,7 +313,8 @@ function snap1(r){const wo=outfits,av=r===avatar;if(av){outfits=[];hide()}const 
 async function split(list){if(list.length<2)return[[list,await readAll(list,tick)]];const L=[];for(const f of list)L.push([[f],await readAll([f],tick)]);const arc=f=>/\.(zip|unitypackage)$/i.test(f.name),has=x=>x[1].some(f=>MODEL.test(ext(f.name))),M=L.filter(x=>arc(x[0][0])&&has(x));if(M.length<2)return[[list,L.flatMap(x=>x[1])]];
  const same=(a,b)=>{const p=key(nice(a[0][0].name)),q=key(nice(b[0][0].name));let i=0;while(i<p.length&&p[i]===q[i])i++;return i};for(const x of L)if(!M.includes(x)){const b=M.slice().sort((p,q)=>same(q,x)-same(p,x));for(const m of same(b[0],x)>4?[b[0]]:M){m[1]=[...m[1],...x[1]]}}return M}
 const openFiles=(list,kind,to,acc)=>list.length&&busy(async()=>{say('파일을 읽는 중…',0);const G=kind==='outfit'&&!to?await split(list):[[list,await readAll(list,tick)]];let bad=0;for(const[l,f]of G)try{await openOne(l,f,kind,to,acc)}catch(e){if(G.length<2)throw e;console.error(e);bad++}if(G.length>1)say(`${G.length-bad}벌을 옷장에 넣었어요.`+(bad?` ${bad}개는 열지 못했어요.`:''),5000)});
-const openOne=async(list,files,kind,to,acc)=>{opened=list.map(f=>ext(f.name)+' '+(f.size/1048576).toFixed(1)+'MB');const first=kind==='avatar'&&!avatar&&!outfits.length;if(!files.length&&list.some(f=>/\.(rar|7z|blend\d*|lzh)$/i.test(f.name)))throw Error('이 형식은 열 수 없어요. 압축을 풀고 안에 있는 unitypackage, FBX, VRM 파일을 골라주세요.');const has=files.some(f=>MODEL.test(ext(f.name)));
+const openOne=async(list,files,kind,to,acc)=>{opened=list.map(f=>ext(f.name)+' '+(f.size/1048576).toFixed(1)+'MB');const first=kind==='avatar'&&!avatar&&!outfits.length;const has=files.some(f=>MODEL.test(ext(f.name)));
+ if(!has&&!to){if(/meligo|mrpc/.test([...skipped]))throw Error('멜리고 전용 파일은 열 수 없어요. 바꾸기 전 원본(VRM, FBX, unitypackage)을 열어주세요. 원본이 없으면 아바타를 만들어준 분께 물어보세요.');if(skipped.size&&!files.length)throw Error('이 형식은 열 수 없어요. 압축을 풀고 안에 있는 unitypackage, FBX, VRM 파일을 골라주세요.')}
  if(!has){const t=to||(kind==='outfit'?outfits.at(-1):avatar);if(!t||!files.length)throw Error('3D 모델을 찾지 못했어요. 재질 파일만 있으면 옷 파일과 함께 골라주세요.');const old=await Shelf.files(t.item.id),seen=new Set(old.map(f=>f.guid||f.name)),all=[...old,...files.filter(f=>!seen.has(f.guid||f.name))];await Shelf.put(t.item,all);const keep=t.picked&&t.preset?.guid;off(t);await wear(t.item,{fresh:true,preset:keep,keep:true});panel();return say('재질을 연결했어요.')}
  const big=[...list].sort((a,b)=>/material|texture|psd/i.test(a.name)-/material|texture|psd/i.test(b.name)||b.size-a.size)[0],item={id:'i'+Date.now()+Math.random().toString(36).slice(2,6),kind,name:big.name.replace(/\.\w+$/,''),at:Date.now(),...(acc?{acc:true}:{})},ok=await Shelf.put(item,files);
  if(first){$('hello').hidden=true;stand.visible=blob.visible=false}try{await wear(item,{fresh:true})}catch(e){await Shelf.del(item.id);panel();throw e}finally{stand.visible=true;floor();dirty=true}navigator.storage?.persist?.().catch(()=>{});
