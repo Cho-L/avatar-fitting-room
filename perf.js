@@ -1,7 +1,7 @@
 // VRChat 성능 등급 어림: 업로드했을 때 세어질 것들을 미리 센다
 // 기준: creators.vrchat.com 의 Avatar Performance Ranks (2026-12 확인)
-import {text,ext} from './reader.js?v=12.24-6';
-import {twin,human} from './fit.js?v=12.24-6';
+import {text,ext} from './reader.js?v=12.24-7';
+import {twin,human} from './fit.js?v=12.24-7';
 export const RANK=['Excellent','Good','Medium','Poor','Very Poor'];
 const ITEMS=[['tris','폴리곤','',[32000,70000,70000,70000],[7500,10000,15000,20000]],['tex','텍스처 메모리','MB',[40,75,110,150],[10,18,25,40]],['skin','스킨 메쉬','',[1,2,8,16],[1,1,2,2]],['basic','일반 메쉬','',[4,8,16,24],[1,1,2,2]],['slots','재질 칸','',[4,8,16,32],[1,1,2,4]],['bones','뼈','',[75,150,256,400],[75,90,150,150]],['phys','PhysBone','',[4,8,16,32],[0,4,6,8]]];
 const grade=(v,L)=>{const i=L.findIndex(x=>v<=x);return i<0?4:i};

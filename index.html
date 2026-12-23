@@ -98,19 +98,19 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-6';
-import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-6';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-6';
-import {Springs,legCaps} from './spring.js?v=12.24-6';
-import * as Shelf from './wardrobe.js?v=12.24-6';
-import * as Album from './photos.js?v=12.24-6';
-import {SETS,stageSet} from './bg.js?v=12.24-6';
-import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom} from './fit.js?v=12.24-6';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.24-6';
-import {fitFile,unityPackage} from './vrc.js?v=12.24-6';
-import {measure,judge,worst,RANK} from './perf.js?v=12.24-6';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-6';
-const VER='12.24-6';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-7';
+import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-7';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-7';
+import {Springs,legCaps} from './spring.js?v=12.24-7';
+import * as Shelf from './wardrobe.js?v=12.24-7';
+import * as Album from './photos.js?v=12.24-7';
+import {SETS,stageSet} from './bg.js?v=12.24-7';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom} from './fit.js?v=12.24-7';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.24-7';
+import {fitFile,unityPackage} from './vrc.js?v=12.24-7';
+import {measure,judge,worst,RANK} from './perf.js?v=12.24-7';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-7';
+const VER='12.24-7';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -386,7 +386,7 @@ const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.z
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={blob:zip('avatar.vrm',out.data),name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
 let vrc=null;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0)})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-6'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-7'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async()=>{try{await dl.save(site?{filename:vrc.name,data:new Blob([vrc.data])}:{filename:vrc.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',vrc.data)});say('저장했어요. 유니티 프로젝트에 넣어주세요.')}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
@@ -398,7 +398,7 @@ function perfBox(){const w=el('section',{className:'sec',id:'perf'},el('h2',{tex
   w.replaceChildren(w.firstChild,top,...(bad.length?[el('p',{className:'fit',textContent:'등급을 떨어뜨리는 것: '+bad.map(x=>x.name).join(', ')}),el('ul',{className:'steps'},...bad.slice(0,3).map(x=>el('li',{textContent:x.name+': '+TIP[x.k]})))]:[]),...(m>2?[el('p',{className:'fit',textContent:'휴대폰과 Quest에서는 기본 설정으로 안 보여요. 모바일용은 따로 줄여야 해요.'})]:[]),el('details',{className:'adj',open:openAdj.has('perf'),ontoggle(){this.open?openAdj.add('perf'):openAdj.delete('perf')}},el('summary',{textContent:'항목별로 보기'}),t,el('p',{className:'fit',textContent:'꺼둔 부위도 VRChat은 함께 세요. 파티클, 조명, 충돌 검사 등은 세지 않아서 실제 등급은 더 낮을 수 있어요. 정확한 등급은 유니티의 VRChat SDK 창에서 확인하세요.'})))
  })().catch(e=>{console.warn(e);w.remove()});return w}
 function vrcBox(){const w=el('div',{className:'vrc'},el('h3',{textContent:'VRChat용 (시험 중)'}),el('p',{className:'fit',textContent:'맞춘 옷을 유니티 파일로 만들어요. 유니티와 VRChat SDK가 있어야 하고, 업로드는 유니티에서 직접 해요.'}),el('div',{className:'row'},el('button',{textContent:'VRChat용 만들기',disabled:!outfits.length,onclick(){guard(f=>busy(async()=>{if(f)await fitNow(f);say('VRChat용으로 만드는 중…',0);await makeVRC();panel();say('다 만들었어요.');if(dl)giveU()}))}}),vrc&&dl?el('button',{textContent:'다시 받기',onclick:giveU}):null));
- if(vrc){const S=vrc.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(vrc.data.length/1048576).toFixed(1)}MB, 옷 ${S.parts}부위, 흔들리는 부분 ${S.springs}곳`}),el('ol',{className:'steps'},...['VRChat 아바타 프로젝트에 원래 아바타와 옷 패키지를 넣고, 아바타를 씬에 올려요.','받은 파일을 더블클릭해 넣으면 피팅룸 창이 열려요. 안 열리면 위쪽 메뉴에서 피팅룸 > 옷 입히기를 눌러요.','아바타를 넣고 옷 입히기를 누르면 복사본에 옷이 입혀져요. 확인한 뒤 VRChat SDK로 올려요.'].map(t=>el('li',{textContent:t}))))}return w}
+ if(vrc){const S=vrc.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(vrc.data.length/1048576).toFixed(1)}MB, 옷 ${S.parts}부위, 흔들리는 부분 ${S.springs}곳`}),el('ol',{className:'steps'},...['VRChat 아바타 프로젝트에 원래 아바타와 옷 패키지를 넣고, 아바타를 씬에 올려요.','받은 파일을 더블클릭해 넣으면 피팅룸 창이 열려요. 안 열리면 위쪽 메뉴에서 피팅룸 > 옷 입히기를 눌러요.','아바타를 넣고 옷 입히기를 누르면 복사본에 옷이 입혀져요. 확인한 뒤 VRChat SDK로 올려요.','VRChat 표정 메뉴에서 옷을 켜고 끄고 싶으면 옷 입히기 전에 옷 켜고 끄기 메뉴 넣기를 체크해요. 시험 중인 기능이고, 원래 옷도 같이 올라가서 성능 등급이 떨어질 수 있어요.'].map(t=>el('li',{textContent:t}))))}return w}
 // 안 맞춘 옷을 그대로 저장하기 전에 한 번 묻는다
 const guard=go=>{const r=needFit();if(!r)return go();$('ask').showModal();$('aFit').onclick=()=>{$('ask').close();go(r)};$('aGo').onclick=()=>{$('ask').close();go()};$('aNo').onclick=()=>$('ask').close()};
 function saver(){const w=el('section',{className:'sec',id:'export'},el('h2',{textContent:'내보내기'}),el('p',{className:'fit',textContent:'지금 입은 그대로 VRM 파일로 만들어요. 멜리고, VSeeFace, Warudo처럼 VRM을 여는 방송 프로그램용이에요. 아바타와 옷의 약관이 VRM 변환을 허용하는지 먼저 확인하고, 만든 파일은 본인만 쓰세요.'}),el('div',{className:'row'},el('button',{className:'go',textContent:'VRM 만들기',onclick(){guard(f=>busy(async()=>{if(f)await fitNow(f);say('VRM으로 만드는 중…',0);await makeVRM();panel();say('다 만들었어요.');if(dl)give()}))}}),made&&dl?el('button',{textContent:'다시 받기',onclick:give}):null));
