@@ -5,25 +5,8 @@ import {
 } from 'three';
 import * as NURBSUtils from '../curves/NURBSUtils.js';
 
-/**
- * This class represents a NURBS curve.
- *
- * Implementation is based on `(x, y [, z=0 [, w=1]])` control points with `w=weight`.
- *
- * @augments Curve
- * @three_import import { NURBSCurve } from 'three/addons/curves/NURBSCurve.js';
- */
 class NURBSCurve extends Curve {
 
-	/**
-	 * Constructs a new NURBS curve.
-	 *
-	 * @param {number} degree - The NURBS degree.
-	 * @param {Array<number>} knots - The knots as a flat array of numbers.
-	 * @param {Array<Vector2|Vector3|Vector4>} controlPoints - An array holding control points.
-	 * @param {number} [startKnot] - Index of the start knot into the `knots` array.
-	 * @param {number} [endKnot] - Index of the end knot into the `knots` array.
-	 */
 	constructor( degree, knots, controlPoints, startKnot, endKnot ) {
 
 		super();
@@ -31,39 +14,14 @@ class NURBSCurve extends Curve {
 		const knotsLength = knots ? knots.length - 1 : 0;
 		const pointsLength = controlPoints ? controlPoints.length : 0;
 
-		/**
-		 * The NURBS degree.
-		 *
-		 * @type {number}
-		 */
 		this.degree = degree;
 
-		/**
-		 * The knots as a flat array of numbers.
-		 *
-		 * @type {Array<number>}
-		 */
 		this.knots = knots;
 
-		/**
-		 * An array of control points.
-		 *
-		 * @type {Array<Vector4>}
-		 */
 		this.controlPoints = [];
 
-		/**
-		 * Index of the start knot into the `knots` array.
-		 *
-		 * @type {number}
-		 */
 		this.startKnot = startKnot || 0;
 
-		/**
-		 * Index of the end knot into the `knots` array.
-		 *
-		 * @type {number}
-		 */
 		this.endKnot = endKnot || knotsLength;
 
 		for ( let i = 0; i < pointsLength; ++ i ) {
@@ -76,13 +34,6 @@ class NURBSCurve extends Curve {
 
 	}
 
-	/**
-	 * This method returns a vector in 3D space for the given interpolation factor.
-	 *
-	 * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
-	 * @param {Vector3} [optionalTarget] - The optional target vector the result is written to.
-	 * @return {Vector3} The position on the curve.
-	 */
 	getPoint( t, optionalTarget = new Vector3() ) {
 
 		const point = optionalTarget;
@@ -103,13 +54,6 @@ class NURBSCurve extends Curve {
 
 	}
 
-	/**
-	 * Returns a unit vector tangent for the given interpolation factor.
-	 *
-	 * @param {number} t - The interpolation factor.
-	 * @param {Vector3} [optionalTarget] - The optional target vector the result is written to.
-	 * @return {Vector3} The tangent vector.
-	 */
 	getTangent( t, optionalTarget = new Vector3() ) {
 
 		const tangent = optionalTarget;

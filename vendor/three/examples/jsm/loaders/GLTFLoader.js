@@ -68,72 +68,8 @@ import {
 import { toTrianglesDrawMode } from '../utils/BufferGeometryUtils.js';
 import { clone } from '../utils/SkeletonUtils.js';
 
-/**
- * A loader for the glTF 2.0 format.
- *
- * [glTF](https://www.khronos.org/gltf/) (GL Transmission Format) is an [open format specification]{@link https://github.com/KhronosGroup/glTF/tree/main/specification/2.0)
- * for efficient delivery and loading of 3D content. Assets may be provided either in JSON (.gltf) or binary (.glb)
- * format. External files store textures (.jpg, .png) and additional binary data (.bin). A glTF asset may deliver
- * one or more scenes, including meshes, materials, textures, skins, skeletons, morph targets, animations, lights,
- * and/or cameras.
- *
- * `GLTFLoader` uses {@link ImageBitmapLoader} whenever possible. Be advised that image bitmaps are not
- * automatically GC-collected when they are no longer referenced, and they require special handling during
- * the disposal process.
- *
- * `GLTFLoader` supports the following glTF 2.0 extensions:
- * - KHR_draco_mesh_compression
- * - KHR_lights_punctual
- * - KHR_materials_anisotropy
- * - KHR_materials_clearcoat
- * - KHR_materials_diffuse_roughness
- * - KHR_materials_dispersion
- * - KHR_materials_emissive_strength
- * - KHR_materials_ior
- * - KHR_materials_specular
- * - KHR_materials_transmission
- * - KHR_materials_iridescence
- * - KHR_materials_unlit
- * - KHR_materials_volume
- * - KHR_mesh_quantization
- * - KHR_meshopt_compression
- * - KHR_texture_basisu
- * - KHR_texture_transform
- * - EXT_materials_bump
- * - EXT_meshopt_compression
- * - EXT_mesh_gpu_instancing
- * - EXT_texture_avif
- * - EXT_texture_webp
- *
- * The following glTF 2.0 extensions are supported by separately registered plugins:
- * - KHR_gaussian_splatting
- * - [KHR_materials_variants](https://github.com/takahirox/three-gltf-extensions)
- * - [MSFT_texture_dds](https://github.com/takahirox/three-gltf-extensions)
- * - [KHR_animation_pointer](https://github.com/needle-tools/three-animation-pointer)
- * - [NEEDLE_progressive](https://github.com/needle-tools/gltf-progressive)
- *
- * ```js
- * const loader = new GLTFLoader();
- *
- * // Optional: Provide a DRACOLoader instance to decode compressed mesh data
- * const dracoLoader = new DRACOLoader();
- * dracoLoader.setDecoderPath( '/examples/jsm/libs/draco/' );
- * loader.setDRACOLoader( dracoLoader );
- *
- * const gltf = await loader.loadAsync( 'models/gltf/duck/duck.gltf' );
- * scene.add( gltf.scene );
- * ```
- *
- * @augments Loader
- * @three_import import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
- */
 class GLTFLoader extends Loader {
 
-	/**
-	 * Constructs a new glTF loader.
-	 *
-	 * @param {LoadingManager} [manager] - The loading manager.
-	 */
 	constructor( manager ) {
 
 		super( manager );
@@ -260,15 +196,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Starts loading from the given URL and passes the loaded glTF asset
-	 * to the `onLoad()` callback.
-	 *
-	 * @param {string} url - The path/URL of the file to be loaded. This can also be a data URI.
-	 * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
-	 * @param {onProgressCallback} onProgress - Executed while the loading is in progress.
-	 * @param {onErrorCallback} onError - Executed when errors occur.
-	 */
 	load( url, onLoad, onProgress, onError ) {
 
 		const scope = this;
@@ -348,13 +275,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Sets the given Draco loader to this loader. Required for decoding assets
-	 * compressed with the `KHR_draco_mesh_compression` extension.
-	 *
-	 * @param {DRACOLoader} dracoLoader - The Draco loader to set.
-	 * @return {GLTFLoader} A reference to this loader.
-	 */
 	setDRACOLoader( dracoLoader ) {
 
 		this.dracoLoader = dracoLoader;
@@ -362,13 +282,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Sets the given KTX2 loader to this loader. Required for loading KTX2
-	 * compressed textures.
-	 *
-	 * @param {KTX2Loader} ktx2Loader - The KTX2 loader to set.
-	 * @return {GLTFLoader} A reference to this loader.
-	 */
 	setKTX2Loader( ktx2Loader ) {
 
 		this.ktx2Loader = ktx2Loader;
@@ -376,13 +289,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Sets the given meshopt decoder. Required for decoding assets
-	 * compressed with the `EXT_meshopt_compression` extension.
-	 *
-	 * @param {Object} meshoptDecoder - The meshopt decoder to set.
-	 * @return {GLTFLoader} A reference to this loader.
-	 */
 	setMeshoptDecoder( meshoptDecoder ) {
 
 		this.meshoptDecoder = meshoptDecoder;
@@ -390,14 +296,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Registers a plugin callback. This API is internally used to implement the various
-	 * glTF extensions but can also used by third-party code to add additional logic
-	 * to the loader.
-	 *
-	 * @param {function(parser:GLTFParser)} callback - The callback function to register.
-	 * @return {GLTFLoader} A reference to this loader.
-	 */
 	register( callback ) {
 
 		if ( this.pluginCallbacks.indexOf( callback ) === - 1 ) {
@@ -410,12 +308,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Unregisters a plugin callback.
-	 *
-	 * @param {Function} callback - The callback function to unregister.
-	 * @return {GLTFLoader} A reference to this loader.
-	 */
 	unregister( callback ) {
 
 		if ( this.pluginCallbacks.indexOf( callback ) !== - 1 ) {
@@ -428,14 +320,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Parses the given glTF data and returns the resulting group.
-	 *
-	 * @param {string|ArrayBuffer} data - The raw glTF data.
-	 * @param {string} path - The URL base path.
-	 * @param {function(GLTFLoader~LoadObject)} onLoad - Executed when the loading process has been finished.
-	 * @param {onErrorCallback} onError - Executed when errors occur.
-	 */
 	parse( data, path, onLoad, onError ) {
 
 		let json;
@@ -562,14 +446,6 @@ class GLTFLoader extends Loader {
 
 	}
 
-	/**
-	 * Async version of {@link GLTFLoader#parse}.
-	 *
-	 * @async
-	 * @param {string|ArrayBuffer} data - The raw glTF data.
-	 * @param {string} path - The URL base path.
-	 * @return {Promise<GLTFLoader~LoadObject>} A Promise that resolves with the loaded glTF when the parsing has been finished.
-	 */
 	parseAsync( data, path ) {
 
 		const scope = this;
@@ -620,9 +496,6 @@ function GLTFRegistry() {
 
 }
 
-/*********************************/
-/********** EXTENSIONS ***********/
-/*********************************/
 
 function getMaterialExtension( parser, materialIndex, extensionName ) {
 
@@ -665,13 +538,6 @@ const EXTENSIONS = {
 	EXT_MESH_GPU_INSTANCING: 'EXT_mesh_gpu_instancing'
 };
 
-/**
- * Punctual Lights Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_lights_punctual
- *
- * @private
- */
 class GLTFLightsExtension {
 
 	constructor( parser ) {
@@ -803,13 +669,6 @@ class GLTFLightsExtension {
 
 }
 
-/**
- * Unlit Materials Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_unlit
- *
- * @private
- */
 class GLTFMaterialsUnlitExtension {
 
 	constructor() {
@@ -858,13 +717,6 @@ class GLTFMaterialsUnlitExtension {
 
 }
 
-/**
- * Materials Emissive Strength Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/blob/5768b3ce0ef32bc39cdf1bef10b948586635ead3/extensions/2.0/Khronos/KHR_materials_emissive_strength/README.md
- *
- * @private
- */
 class GLTFMaterialsEmissiveStrengthExtension {
 
 	constructor( parser ) {
@@ -892,13 +744,6 @@ class GLTFMaterialsEmissiveStrengthExtension {
 
 }
 
-/**
- * Clearcoat Materials Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_clearcoat
- *
- * @private
- */
 class GLTFMaterialsClearcoatExtension {
 
 	constructor( parser ) {
@@ -968,13 +813,6 @@ class GLTFMaterialsClearcoatExtension {
 
 }
 
-/**
- * Diffuse Roughness Materials Extension
- *
- * Specification: https://github.com/MiiBond/glTF/tree/mbond/EXT_materials_diffuse_roughness/extensions/2.0/Khronos/KHR_materials_diffuse_roughness
- *
- * @private
- */
 class GLTFMaterialsDiffuseRoughnessExtension {
 
 	constructor( parser ) {
@@ -1014,13 +852,6 @@ class GLTFMaterialsDiffuseRoughnessExtension {
 
 }
 
-/**
- * Materials dispersion Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_dispersion
- *
- * @private
- */
 class GLTFMaterialsDispersionExtension {
 
 	constructor( parser ) {
@@ -1052,13 +883,6 @@ class GLTFMaterialsDispersionExtension {
 
 }
 
-/**
- * Iridescence Materials Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_iridescence
- *
- * @private
- */
 class GLTFMaterialsIridescenceExtension {
 
 	constructor( parser ) {
@@ -1126,13 +950,6 @@ class GLTFMaterialsIridescenceExtension {
 
 }
 
-/**
- * Sheen Materials Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_sheen
- *
- * @private
- */
 class GLTFMaterialsSheenExtension {
 
 	constructor( parser ) {
@@ -1193,14 +1010,6 @@ class GLTFMaterialsSheenExtension {
 
 }
 
-/**
- * Transmission Materials Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_transmission
- * Draft: https://github.com/KhronosGroup/glTF/pull/1698
- *
- * @private
- */
 class GLTFMaterialsTransmissionExtension {
 
 	constructor( parser ) {
@@ -1244,13 +1053,6 @@ class GLTFMaterialsTransmissionExtension {
 
 }
 
-/**
- * Materials Volume Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_volume
- *
- * @private
- */
 class GLTFMaterialsVolumeExtension {
 
 	constructor( parser ) {
@@ -1295,13 +1097,6 @@ class GLTFMaterialsVolumeExtension {
 
 }
 
-/**
- * Materials ior Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_ior
- *
- * @private
- */
 class GLTFMaterialsIorExtension {
 
 	constructor( parser ) {
@@ -1335,13 +1130,6 @@ class GLTFMaterialsIorExtension {
 
 }
 
-/**
- * Materials specular Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_specular
- *
- * @private
- */
 class GLTFMaterialsSpecularExtension {
 
 	constructor( parser ) {
@@ -1391,13 +1179,6 @@ class GLTFMaterialsSpecularExtension {
 }
 
 
-/**
- * Materials bump Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/EXT_materials_bump
- *
- * @private
- */
 class GLTFMaterialsBumpExtension {
 
 	constructor( parser ) {
@@ -1437,13 +1218,6 @@ class GLTFMaterialsBumpExtension {
 
 }
 
-/**
- * Materials anisotropy Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_materials_anisotropy
- *
- * @private
- */
 class GLTFMaterialsAnisotropyExtension {
 
 	constructor( parser ) {
@@ -1493,13 +1267,6 @@ class GLTFMaterialsAnisotropyExtension {
 
 }
 
-/**
- * BasisU Texture Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_texture_basisu
- *
- * @private
- */
 class GLTFTextureBasisUExtension {
 
 	constructor( parser ) {
@@ -1546,13 +1313,6 @@ class GLTFTextureBasisUExtension {
 
 }
 
-/**
- * WebP Texture Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Vendor/EXT_texture_webp
- *
- * @private
- */
 class GLTFTextureWebPExtension {
 
 	constructor( parser ) {
@@ -1593,13 +1353,6 @@ class GLTFTextureWebPExtension {
 
 }
 
-/**
- * AVIF Texture Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Vendor/EXT_texture_avif
- *
- * @private
- */
 class GLTFTextureAVIFExtension {
 
 	constructor( parser ) {
@@ -1640,13 +1393,6 @@ class GLTFTextureAVIFExtension {
 
 }
 
-/**
- * meshopt BufferView Compression Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Vendor/EXT_meshopt_compression
- *
- * @private
- */
 class GLTFMeshoptCompression {
 
 	constructor( parser, name ) {
@@ -1726,13 +1472,6 @@ class GLTFMeshoptCompression {
 
 }
 
-/**
- * GPU Instancing Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Vendor/EXT_mesh_gpu_instancing
- *
- * @private
- */
 class GLTFMeshGpuInstancing {
 
 	constructor( parser ) {
@@ -1988,13 +1727,6 @@ class GLTFBinaryExtension {
 
 }
 
-/**
- * DRACO Mesh Compression Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_draco_mesh_compression
- *
- * @private
- */
 class GLTFDracoMeshCompressionExtension {
 
 	constructor( json, dracoLoader ) {
@@ -2073,13 +1805,6 @@ class GLTFDracoMeshCompressionExtension {
 
 }
 
-/**
- * Texture Transform Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_texture_transform
- *
- * @private
- */
 class GLTFTextureTransformExtension {
 
 	constructor() {
@@ -2155,13 +1880,6 @@ class GLTFTextureTransformExtension {
 
 }
 
-/**
- * Mesh Quantization Extension
- *
- * Specification: https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_mesh_quantization
- *
- * @private
- */
 class GLTFMeshQuantizationExtension {
 
 	constructor() {
@@ -2172,9 +1890,6 @@ class GLTFMeshQuantizationExtension {
 
 }
 
-/*********************************/
-/********** INTERPOLATION ********/
-/*********************************/
 
 // Spline Interpolation
 // Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#appendix-c-spline-interpolation
@@ -2265,9 +1980,6 @@ class GLTFCubicSplineQuaternionInterpolant extends GLTFCubicSplineInterpolant {
 }
 
 
-/*********************************/
-/********** INTERNALS ************/
-/*********************************/
 
 /* CONSTANTS */
 
@@ -2360,13 +2072,6 @@ const ALPHA_MODES = {
 	BLEND: 'BLEND'
 };
 
-/**
- * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#default-material
- *
- * @private
- * @param {Object<string, Material>} cache
- * @return {Material}
- */
 function createDefaultMaterial( cache ) {
 
 	if ( cache[ 'DefaultMaterial' ] === undefined ) {
@@ -2404,12 +2109,6 @@ function addUnknownExtensionsToUserData( knownExtensions, object, objectDef ) {
 
 }
 
-/**
- *
- * @private
- * @param {Object3D|Material|BufferGeometry|Object|AnimationClip} object
- * @param {GLTF.definition} gltfDef
- */
 function assignExtrasToUserData( object, gltfDef ) {
 
 	if ( gltfDef.extras !== undefined ) {
@@ -2428,15 +2127,6 @@ function assignExtrasToUserData( object, gltfDef ) {
 
 }
 
-/**
- * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#morph-targets
- *
- * @private
- * @param {BufferGeometry} geometry
- * @param {Array<GLTF.Target>} targets
- * @param {GLTFParser} parser
- * @return {Promise<BufferGeometry>}
- */
 function addMorphTargets( geometry, targets, parser ) {
 
 	let hasMorphPosition = false;
@@ -2518,12 +2208,6 @@ function addMorphTargets( geometry, targets, parser ) {
 
 }
 
-/**
- *
- * @private
- * @param {Mesh} mesh
- * @param {GLTF.Mesh} meshDef
- */
 function updateMorphTargets( mesh, meshDef ) {
 
 	mesh.updateMorphTargets();
@@ -2814,11 +2498,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Marks the special nodes/meshes in json for efficient parse.
-	 *
-	 * @private
-	 */
 	_markDefs() {
 
 		const nodeDefs = this.json.nodes || [];
@@ -2870,19 +2549,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Counts references to shared node / Object3D resources. These resources
-	 * can be reused, or "instantiated", at multiple nodes in the scene
-	 * hierarchy. Mesh, Camera, and Light instances are instantiated and must
-	 * be marked. Non-scenegraph resources (like Materials, Geometries, and
-	 * Textures) can be reused directly and are not marked here.
-	 *
-	 * Example: CesiumMilkTruck sample model reuses "Wheel" meshes.
-	 *
-	 * @private
-	 * @param {Object} cache
-	 * @param {Object3D} index
-	 */
 	_addNodeRef( cache, index ) {
 
 		if ( index === undefined ) return;
@@ -2897,15 +2563,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Returns a reference to a shared resource, cloning it if necessary.
-	 *
-	 * @private
-	 * @param {Object} cache
-	 * @param {number} index
-	 * @param {Object} object
-	 * @return {Object}
-	 */
 	_getNodeRef( cache, index, object ) {
 
 		if ( cache.refs[ index ] <= 1 ) return object;
@@ -2975,14 +2632,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Requests the specified dependency asynchronously, with caching.
-	 *
-	 * @private
-	 * @param {string} type
-	 * @param {number} index
-	 * @return {Promise<Object3D|Material|Texture|AnimationClip|ArrayBuffer|Object>}
-	 */
 	getDependency( type, index ) {
 
 		const cacheKey = type + ':' + index;
@@ -3085,13 +2734,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Requests all dependencies of the specified type asynchronously, with caching.
-	 *
-	 * @private
-	 * @param {string} type
-	 * @return {Promise<Array<Object>>}
-	 */
 	getDependencies( type ) {
 
 		let dependencies = this.cache.get( type );
@@ -3115,13 +2757,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
-	 *
-	 * @private
-	 * @param {number} bufferIndex
-	 * @return {Promise<ArrayBuffer>}
-	 */
 	loadBuffer( bufferIndex ) {
 
 		const bufferDef = this.json.buffers[ bufferIndex ];
@@ -3154,13 +2789,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#buffers-and-buffer-views
-	 *
-	 * @private
-	 * @param {number} bufferViewIndex
-	 * @return {Promise<ArrayBuffer>}
-	 */
 	loadBufferView( bufferViewIndex ) {
 
 		const bufferViewDef = this.json.bufferViews[ bufferViewIndex ];
@@ -3175,13 +2803,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#accessors
-	 *
-	 * @private
-	 * @param {number} accessorIndex
-	 * @return {Promise<BufferAttribute|InterleavedBufferAttribute>}
-	 */
 	loadAccessor( accessorIndex ) {
 
 		const parser = this;
@@ -3316,13 +2937,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#textures
-	 *
-	 * @private
-	 * @param {number} textureIndex
-	 * @return {Promise<?Texture>}
-	 */
 	loadTexture( textureIndex ) {
 
 		const json = this.json;
@@ -3508,16 +3122,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Asynchronously assigns a texture to the given material parameters.
-	 *
-	 * @private
-	 * @param {Object} materialParams
-	 * @param {string} mapName
-	 * @param {Object} mapDef
-	 * @param {string} [colorSpace]
-	 * @return {Promise<Texture>}
-	 */
 	assignTexture( materialParams, mapName, mapDef, colorSpace ) {
 
 		const parser = this;
@@ -3561,16 +3165,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Assigns final material to a Mesh, Line, or Points instance. The instance
-	 * already has a material (generated from the glTF material options alone)
-	 * but reuse of the same glTF material may require multiple threejs materials
-	 * to accommodate different primitive types, defines, etc. New materials will
-	 * be created if necessary, and reused from a cache.
-	 *
-	 * @private
-	 * @param {Object3D} mesh Mesh, Line, or Points instance.
-	 */
 	assignFinalMaterial( mesh ) {
 
 		const geometry = mesh.geometry;
@@ -3667,13 +3261,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#materials
-	 *
-	 * @private
-	 * @param {number} materialIndex
-	 * @return {Promise<Material>}
-	 */
 	loadMaterial( materialIndex ) {
 
 		const parser = this;
@@ -3828,13 +3415,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * When Object3D instances are targeted by animation, they need unique names.
-	 *
-	 * @private
-	 * @param {string} originalName
-	 * @return {string}
-	 */
 	createUniqueName( originalName ) {
 
 		const sanitizedName = PropertyBinding.sanitizeNodeName( originalName || '' );
@@ -3853,15 +3433,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#geometry
-	 *
-	 * Creates BufferGeometries from primitives.
-	 *
-	 * @private
-	 * @param {Array<GLTF.Primitive>} primitives
-	 * @return {Promise<Array<BufferGeometry>>}
-	 */
 	loadGeometries( primitives ) {
 
 		const parser = this;
@@ -3936,13 +3507,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/blob/master/specification/2.0/README.md#meshes
-	 *
-	 * @private
-	 * @param {number} meshIndex
-	 * @return {Promise<Group|Mesh|SkinnedMesh|Line|Points>}
-	 */
 	loadMesh( meshIndex ) {
 
 		const parser = this;
@@ -4085,13 +3649,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#cameras
-	 *
-	 * @private
-	 * @param {number} cameraIndex
-	 * @return {Promise<Camera>|undefined}
-	 */
 	loadCamera( cameraIndex ) {
 
 		let camera;
@@ -4123,13 +3680,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#skins
-	 *
-	 * @private
-	 * @param {number} skinIndex
-	 * @return {Promise<Skeleton>}
-	 */
 	loadSkin( skinIndex ) {
 
 		const skinDef = this.json.skins[ skinIndex ];
@@ -4195,13 +3745,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#animations
-	 *
-	 * @private
-	 * @param {number} animationIndex
-	 * @return {Promise<AnimationClip>}
-	 */
 	loadAnimation( animationIndex ) {
 
 		const json = this.json;
@@ -4328,13 +3871,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#nodes-and-hierarchy
-	 *
-	 * @private
-	 * @param {number} nodeIndex
-	 * @return {Promise<Object3D>}
-	 */
 	loadNode( nodeIndex ) {
 
 		const json = this.json;
@@ -4564,13 +4100,6 @@ class GLTFParser {
 
 	}
 
-	/**
-	 * Specification: https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#scenes
-	 *
-	 * @private
-	 * @param {number} sceneIndex
-	 * @return {Promise<Group>}
-	 */
 	loadScene( sceneIndex ) {
 
 		const extensions = this.extensions;
@@ -4805,13 +4334,6 @@ class GLTFParser {
 
 }
 
-/**
- *
- * @private
- * @param {BufferGeometry} geometry
- * @param {GLTF.Primitive} primitiveDef
- * @param {GLTFParser} parser
- */
 function computeBounds( geometry, primitiveDef, parser ) {
 
 	const attributes = primitiveDef.attributes;
@@ -4922,14 +4444,6 @@ function computeBounds( geometry, primitiveDef, parser ) {
 
 }
 
-/**
- *
- * @private
- * @param {BufferGeometry} geometry
- * @param {GLTF.Primitive} primitiveDef
- * @param {GLTFParser} parser
- * @return {Promise<BufferGeometry>}
- */
 function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
 
 	const attributes = primitiveDef.attributes;
@@ -4990,17 +4504,5 @@ function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
 
 }
 
-/**
- * Loader result of `GLTFLoader`.
- *
- * @typedef {Object} GLTFLoader~LoadObject
- * @property {Array<AnimationClip>} animations - An array of animation clips.
- * @property {Object} asset - Meta data about the loaded asset.
- * @property {Array<Camera>} cameras - An array of cameras.
- * @property {GLTFParser} parser - A reference to the internal parser.
- * @property {Group} scene - The default scene.
- * @property {Array<Group>} scenes - glTF assets might define multiple scenes.
- * @property {Object} userData - Additional data.
- **/
 
 export { GLTFLoader };

@@ -2646,40 +2646,17 @@ function WebGLClipping( properties ) {
 
 }
 
-/**
- * A cube render target used in context of {@link WebGLRenderer}.
- *
- * @augments WebGLRenderTarget
- */
 class WebGLCubeRenderTarget extends WebGLRenderTarget {
 
-	/**
-	 * Constructs a new cube render target.
-	 *
-	 * @param {number} [size=1] - The size of the render target.
-	 * @param {RenderTarget~Options} [options] - The configuration object.
-	 */
 	constructor( size = 1, options = {} ) {
 
 		super( size, size, options );
 
-		/**
-		 * This flag can be used for type testing.
-		 *
-		 * @type {boolean}
-		 * @readonly
-		 * @default true
-		 */
 		this.isWebGLCubeRenderTarget = true;
 
 		const image = { width: size, height: size, depth: 1 };
 		const images = [ image, image, image, image, image, image ];
 
-		/**
-		 * Overwritten with a different texture type.
-		 *
-		 * @type {DataArrayTexture}
-		 */
 		this.texture = new CubeTexture( images );
 		this._setTextureOptions( options );
 
@@ -2695,13 +2672,6 @@ class WebGLCubeRenderTarget extends WebGLRenderTarget {
 
 	}
 
-	/**
-	 * Converts the given equirectangular texture to a cube map.
-	 *
-	 * @param {WebGLRenderer} renderer - The renderer.
-	 * @param {Texture} texture - The equirectangular texture.
-	 * @return {WebGLCubeRenderTarget} A reference to this cube render target.
-	 */
 	fromEquirectangularTexture( renderer, texture ) {
 
 		this.texture.type = texture.type;
@@ -2792,14 +2762,6 @@ class WebGLCubeRenderTarget extends WebGLRenderTarget {
 
 	}
 
-	/**
-	 * Clears this cube render target.
-	 *
-	 * @param {WebGLRenderer} renderer - The renderer.
-	 * @param {boolean} [color=true] - Whether the color buffer should be cleared or not.
-	 * @param {boolean} [depth=true] - Whether the depth buffer should be cleared or not.
-	 * @param {boolean} [stencil=true] - Whether the stencil buffer should be cleared or not.
-	 */
 	clear( renderer, color = true, depth = true, stencil = true ) {
 
 		const currentRenderTarget = renderer.getRenderTarget();
@@ -2838,25 +2800,8 @@ const INTEGRATION_LEVELS = 3;
 const _origin = /*@__PURE__*/ new Vector3();
 const _clearColor = /*@__PURE__*/ new Color();
 
-/**
- * Generates a Prefiltered, Mipmapped Radiance Environment Map (PMREM) for
- * image-based lighting. The result is a cube render target whose mip levels
- * store GGX-filtered radiance at increasing roughness, from a mirror at level 0
- * to roughness 1. See {@link PMREMGenerator.lodToRoughness} for the mapping.
- *
- * Filtering assumes the view direction equals the surface normal. Sharp levels
- * use GGX visible normal sampling (Heitz, 2018), while rough levels integrate a
- * lower-resolution source cubemap.
- *
- * @see {@link https://jcgt.org/published/0007/04/01/ | Sampling the GGX Distribution of Visible Normals}
- */
 class PMREMGenerator {
 
-	/**
-	 * Constructs a new PMREM generator.
-	 *
-	 * @param {WebGLRenderer} renderer - The renderer.
-	 */
 	constructor( renderer ) {
 
 		this._renderer = renderer;
@@ -2876,19 +2821,6 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Generates a PMREM from a scene, optionally applying a Gaussian blur before
-	 * GGX filtering.
-	 *
-	 * @param {Scene} scene - The scene to be captured.
-	 * @param {number} [sigma=0] - The blur radius in radians.
-	 * @param {number} [near=0.1] - The near plane distance.
-	 * @param {number} [far=100] - The far plane distance.
-	 * @param {Object} [options={}] - The configuration options.
-	 * @param {number} [options.size=256] - The texture size of the PMREM, rounded down to a power of two and at least 256.
-	 * @param {Vector3} [options.position=origin] - The position of the internal cube camera that renders the scene.
-	 * @return {WebGLCubeRenderTarget} The resulting PMREM.
-	 */
 	fromScene( scene, sigma = 0, near = 0.1, far = 100, options = {} ) {
 
 		const {
@@ -2948,39 +2880,18 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Generates a PMREM from an LDR or HDR equirectangular texture. The cube face
-	 * size is one quarter of the image width, rounded down to a power of two and
-	 * at least 256.
-	 *
-	 * @param {Texture} equirectangular - The equirectangular texture to be converted.
-	 * @param {?WebGLCubeRenderTarget} [renderTarget=null] - The render target to use.
-	 * @return {WebGLCubeRenderTarget} The resulting PMREM.
-	 */
 	fromEquirectangular( equirectangular, renderTarget = null ) {
 
 		return this._fromTexture( equirectangular, renderTarget );
 
 	}
 
-	/**
-	 * Generates a PMREM from an LDR or HDR cubemap. The cube face size matches
-	 * the input, rounded down to a power of two and at least 256.
-	 *
-	 * @param {Texture} cubemap - The cubemap texture to be converted.
-	 * @param {?WebGLCubeRenderTarget} [renderTarget=null] - The render target to use.
-	 * @return {WebGLCubeRenderTarget} The resulting PMREM.
-	 */
 	fromCubemap( cubemap, renderTarget = null ) {
 
 		return this._fromTexture( cubemap, renderTarget );
 
 	}
 
-	/**
-	 * Pre-compiles the cubemap shader. You can get faster start-up by invoking this method during
-	 * your texture's network fetch for increased concurrency.
-	 */
 	compileCubemapShader() {
 
 		if ( this._cubemapMaterial === null ) {
@@ -2992,10 +2903,6 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Pre-compiles the equirectangular shader. You can get faster start-up by invoking this method during
-	 * your texture's network fetch for increased concurrency.
-	 */
 	compileEquirectangularShader() {
 
 		if ( this._equirectMaterial === null ) {
@@ -3007,10 +2914,6 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Disposes of the PMREMGenerator's internal memory. The PMREMs it returned
-	 * belong to the caller and are not disposed.
-	 */
 	dispose() {
 
 		if ( this._sourceTarget !== null ) this._sourceTarget.dispose();
@@ -3025,14 +2928,6 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Returns the roughness a mip level of a PMREM has been prefiltered for.
-	 * The inverse mapping is used by the renderers when sampling a PMREM.
-	 *
-	 * @param {number} lod - The mip level.
-	 * @param {number} maxLod - The last mip level of the PMREM.
-	 * @return {number} The roughness.
-	 */
 	static lodToRoughness( lod, maxLod ) {
 
 		return maxLod > 0 ? 1 - Math.sqrt( 1 - lod / maxLod ) : 0;
@@ -3115,14 +3010,6 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Renders the box mesh with the given material into all six faces of a cube render target.
-	 *
-	 * @private
-	 * @param {WebGLCubeRenderTarget} target - The render target.
-	 * @param {number} lod - The mip level to render into.
-	 * @param {ShaderMaterial} material - The material.
-	 */
 	_renderCube( target, lod, material ) {
 
 		const boxMesh = this._boxMesh;
@@ -3178,15 +3065,6 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Prefilters the source cubemap into the mip levels of the PMREM. The sharp levels
-	 * integrate the GGX lobe of their roughness with VNDF importance sampling, reading the
-	 * mip level of the source that matches the solid angle of each sample. The rough
-	 * levels weight every texel of a small source mip with the GGX lobe instead.
-	 *
-	 * @private
-	 * @param {WebGLCubeRenderTarget} pmremTarget - The PMREM.
-	 */
 	_applyPMREM( pmremTarget ) {
 
 		if ( this._ggxMaterial === null ) {
@@ -3234,14 +3112,6 @@ class PMREMGenerator {
 
 	}
 
-	/**
-	 * Applies the initial fromScene() blur in two passes using a golden-angle
-	 * spiral kernel. Level 0 of the PMREM serves as the intermediate target.
-	 *
-	 * @private
-	 * @param {WebGLCubeRenderTarget} pmremTarget - The PMREM.
-	 * @param {number} sigma - The blur radius in radians.
-	 */
 	_blur( pmremTarget, sigma ) {
 
 		if ( this._blurMaterial === null ) {
@@ -4740,48 +4610,6 @@ function WebGLOutput( type, width, height, antialias, depth, stencil ) {
 
 }
 
-/**
- * Uniforms of a program.
- * Those form a tree structure with a special top-level container for the root,
- * which you get by calling 'new WebGLUniforms( gl, program )'.
- *
- *
- * Properties of inner nodes including the top-level container:
- *
- * .seq - array of nested uniforms
- * .map - nested uniforms by name
- *
- *
- * Methods of all nodes except the top-level container:
- *
- * .setValue( gl, value, [textures] )
- *
- * 		uploads a uniform value(s)
- *  	the 'textures' parameter is needed for sampler uniforms
- *
- *
- * Static methods of the top-level container (textures factorizations):
- *
- * .upload( gl, seq, values, textures )
- *
- * 		sets uniforms in 'seq' to 'values[id].value'
- *
- * .seqWithValue( seq, values ) : filteredSeq
- *
- * 		filters 'seq' entries with corresponding entry in values
- *
- *
- * Methods of the top-level container (textures factorizations):
- *
- * .setValue( gl, name, value, textures )
- *
- * 		sets uniform with  name 'name' to 'value'
- *
- * .setOptional( gl, obj, prop )
- *
- * 		like .set for an optional property of the object
- *
- */
 
 
 const emptyTexture = /*@__PURE__*/ new Texture();
@@ -13626,52 +13454,20 @@ void main() {
 
 }`;
 
-/**
- * A XR module that manages the access to the Depth Sensing API.
- */
 class WebXRDepthSensing {
 
-	/**
-	 * Constructs a new depth sensing module.
-	 */
 	constructor() {
 
-		/**
-		 * An opaque texture representing the depth of the user's environment.
-		 *
-		 * @type {?ExternalTexture}
-		 */
 		this.texture = null;
 
-		/**
-		 * A plane mesh for visualizing the depth texture.
-		 *
-		 * @type {?Mesh}
-		 */
 		this.mesh = null;
 
-		/**
-		 * The depth near value.
-		 *
-		 * @type {number}
-		 */
 		this.depthNear = 0;
 
-		/**
-		 * The depth near far.
-		 *
-		 * @type {number}
-		 */
 		this.depthFar = 0;
 
 	}
 
-	/**
-	 * Inits the depth sensing module
-	 *
-	 * @param {XRWebGLDepthInformation} depthData - The XR depth data.
-	 * @param {XRRenderState} renderState - The XR render state.
-	 */
 	init( depthData, renderState ) {
 
 		if ( this.texture === null ) {
@@ -13691,12 +13487,6 @@ class WebXRDepthSensing {
 
 	}
 
-	/**
-	 * Returns a plane mesh that visualizes the depth texture.
-	 *
-	 * @param {ArrayCamera} cameraXR - The XR camera.
-	 * @return {?Mesh} The plane mesh.
-	 */
 	getMesh( cameraXR ) {
 
 		if ( this.texture !== null ) {
@@ -13724,9 +13514,6 @@ class WebXRDepthSensing {
 
 	}
 
-	/**
-	 * Resets the module
-	 */
 	reset() {
 
 		this.texture = null;
@@ -13734,11 +13521,6 @@ class WebXRDepthSensing {
 
 	}
 
-	/**
-	 * Returns a texture representing the depth of the user's environment.
-	 *
-	 * @return {?ExternalTexture} The depth texture.
-	 */
 	getDepthTexture() {
 
 		return this.texture;
@@ -13747,23 +13529,8 @@ class WebXRDepthSensing {
 
 }
 
-/**
- * This class represents an abstraction of the WebXR Device API and is
- * internally used by {@link WebGLRenderer}. `WebXRManager` also provides a public
- * interface that allows users to enable/disable XR and perform XR related
- * tasks like for instance retrieving controllers.
- *
- * @augments EventDispatcher
- * @hideconstructor
- */
 class WebXRManager extends EventDispatcher {
 
-	/**
-	 * Constructs a new WebGL renderer.
-	 *
-	 * @param {WebGLRenderer} renderer - The renderer.
-	 * @param {WebGL2RenderingContext} gl - The rendering context.
-	 */
 	constructor( renderer, gl ) {
 
 		super();
@@ -13819,40 +13586,12 @@ class WebXRManager extends EventDispatcher {
 
 		//
 
-		/**
-		 * Whether the manager's XR camera should be automatically updated or not.
-		 *
-		 * @type {boolean}
-		 * @default true
-		 */
 		this.cameraAutoUpdate = true;
 
-		/**
-		 * This flag notifies the renderer to be ready for XR rendering. Set it to `true`
-		 * if you are going to use XR in your app.
-		 *
-		 * @type {boolean}
-		 * @default false
-		 */
 		this.enabled = false;
 
-		/**
-		 * Whether XR presentation is active or not.
-		 *
-		 * @type {boolean}
-		 * @readonly
-		 * @default false
-		 */
 		this.isPresenting = false;
 
-		/**
-		 * Returns a group representing the `target ray` space of the XR controller.
-		 * Use this space for visualizing 3D objects that support the user in pointing
-		 * tasks like UI interaction.
-		 *
-		 * @param {number} index - The index of the controller.
-		 * @return {Group} A group representing the `target ray` space.
-		 */
 		this.getController = function ( index ) {
 
 			let controller = controllers[ index ];
@@ -13868,21 +13607,6 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Returns a group representing the `grip` space of the XR controller.
-		 * Use this space for visualizing 3D objects that support the user in pointing
-		 * tasks like UI interaction.
-		 *
-		 * Note: If you want to show something in the user's hand AND offer a
-		 * pointing ray at the same time, you'll want to attached the handheld object
-		 * to the group returned by `getControllerGrip()` and the ray to the
-		 * group returned by `getController()`. The idea is to have two
-		 * different groups in two different coordinate spaces for the same WebXR
-		 * controller.
-		 *
-		 * @param {number} index - The index of the controller.
-		 * @return {Group} A group representing the `grip` space.
-		 */
 		this.getControllerGrip = function ( index ) {
 
 			let controller = controllers[ index ];
@@ -13898,14 +13622,6 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Returns a group representing the `hand` space of the XR controller.
-		 * Use this space for visualizing 3D objects that support the user in pointing
-		 * tasks like UI interaction.
-		 *
-		 * @param {number} index - The index of the controller.
-		 * @return {Group} A group representing the `hand` space.
-		 */
 		this.getHand = function ( index ) {
 
 			let controller = controllers[ index ];
@@ -14012,13 +13728,6 @@ class WebXRManager extends EventDispatcher {
 
 		}
 
-		/**
-		 * Sets the framebuffer scale factor.
-		 *
-		 * This method can not be used during a XR session.
-		 *
-		 * @param {number} value - The framebuffer scale factor.
-		 */
 		this.setFramebufferScaleFactor = function ( value ) {
 
 			framebufferScaleFactor = value;
@@ -14031,16 +13740,6 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Sets the reference space type. Can be used to configure a spatial relationship with the user's physical
-		 * environment. Depending on how the user moves in 3D space, setting an appropriate reference space can
-		 * improve tracking. Default is `local-floor`. Valid values can be found here
-		 * https://developer.mozilla.org/en-US/docs/Web/API/XRReferenceSpace#reference_space_types.
-		 *
-		 * This method can not be used during a XR session.
-		 *
-		 * @param {string} value - The reference space type.
-		 */
 		this.setReferenceSpaceType = function ( value ) {
 
 			referenceSpaceType = value;
@@ -14053,50 +13752,24 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Returns the XR reference space.
-		 *
-		 * @return {XRReferenceSpace} The XR reference space.
-		 */
 		this.getReferenceSpace = function () {
 
 			return customReferenceSpace || referenceSpace;
 
 		};
 
-		/**
-		 * Sets a custom XR reference space.
-		 *
-		 * @param {XRReferenceSpace} space - The XR reference space.
-		 */
 		this.setReferenceSpace = function ( space ) {
 
 			customReferenceSpace = space;
 
 		};
 
-		/**
-		 * Returns the current base layer.
-		 *
-		 * This is an `XRProjectionLayer` when the targeted XR device supports the
-		 * WebXR Layers API, or an `XRWebGLLayer` otherwise.
-		 *
-		 * @return {?(XRWebGLLayer|XRProjectionLayer)} The XR base layer.
-		 */
 		this.getBaseLayer = function () {
 
 			return glProjLayer !== null ? glProjLayer : glBaseLayer;
 
 		};
 
-		/**
-		 * Returns the current XR binding.
-		 *
-		 * Creates a new binding if needed and the browser is
-		 * capable of doing so.
-		 *
-		 * @return {?XRWebGLBinding} The XR binding. Returns `null` if one cannot be created.
-		 */
 		this.getBinding = function () {
 
 			if ( glBinding === null && supportsGlBinding ) {
@@ -14109,37 +13782,18 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Returns the current XR frame.
-		 *
-		 * @return {?XRFrame} The XR frame. Returns `null` when used outside a XR session.
-		 */
 		this.getFrame = function () {
 
 			return xrFrame;
 
 		};
 
-		/**
-		 * Returns the current XR session.
-		 *
-		 * @return {?XRSession} The XR session. Returns `null` when used outside a XR session.
-		 */
 		this.getSession = function () {
 
 			return session;
 
 		};
 
-		/**
-		 * After a XR session has been requested usually with one of the `*Button` modules, it
-		 * is injected into the renderer with this method. This method triggers the start of
-		 * the actual XR rendering.
-		 *
-		 * @async
-		 * @param {XRSession} value - The XR session to set.
-		 * @return {Promise} A Promise that resolves when the session has been set.
-		 */
 		this.setSession = async function ( value ) {
 
 			session = value;
@@ -14269,11 +13923,6 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Returns the environment blend mode from the current XR session.
-		 *
-		 * @return {'opaque'|'additive'|'alpha-blend'|undefined} The environment blend mode. Returns `undefined` when used outside of a XR session.
-		 */
 		this.getEnvironmentBlendMode = function () {
 
 			if ( session !== null ) {
@@ -14284,13 +13933,6 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Returns the current depth texture computed via depth sensing.
-		 *
-		 * See {@link WebXRDepthSensing#getDepthTexture}.
-		 *
-		 * @return {?Texture} The depth texture.
-		 */
 		this.getDepthTexture = function () {
 
 			return depthSensing.getDepthTexture();
@@ -14381,15 +14023,6 @@ class WebXRManager extends EventDispatcher {
 
 		}
 
-		/**
-		 * Updates the state of the XR camera. Use this method on app level if you
-		 * set `cameraAutoUpdate` to `false`. The method requires the non-XR
-		 * camera of the scene as a parameter. The passed in camera's transformation
-		 * is automatically adjusted to the position of the XR camera when calling
-		 * this method.
-		 *
-		 * @param {Camera} camera - The camera.
-		 */
 		this.updateCamera = function ( camera ) {
 
 			if ( session === null ) return;
@@ -14481,30 +14114,12 @@ class WebXRManager extends EventDispatcher {
 
 		}
 
-		/**
-		 * Returns an instance of {@link ArrayCamera} which represents the XR camera
-		 * of the active XR session. For each view it holds a separate camera object.
-		 *
-		 * The camera's `fov` is currently not used and does not reflect the fov of
-		 * the XR camera. If you need the fov on app level, you have to compute in
-		 * manually from the XR camera's projection matrices.
-		 *
-		 * The camera's transformation and projection matrix are derived from the first
-		 * sub camera (e.g. the left eye in a stereo setup).
-		 *
-		 * @return {ArrayCamera} The XR camera.
-		 */
 		this.getCamera = function () {
 
 			return cameraXR;
 
 		};
 
-		/**
-		 * Returns the amount of foveation used by the XR compositor for the projection layer.
-		 *
-		 * @return {number|undefined} The amount of foveation.
-		 */
 		this.getFoveation = function () {
 
 			if ( glProjLayer === null && glBaseLayer === null ) {
@@ -14517,12 +14132,6 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Sets the foveation value.
-		 *
-		 * @param {number} value - A number in the range `[0,1]` where `0` means no foveation (full resolution)
-		 * and `1` means maximum foveation (the edges render at lower resolution).
-		 */
 		this.setFoveation = function ( value ) {
 
 			// 0 = no foveation = full resolution
@@ -14544,37 +14153,18 @@ class WebXRManager extends EventDispatcher {
 
 		};
 
-		/**
-		 * Returns `true` if depth sensing is supported.
-		 *
-		 * @return {boolean} Whether depth sensing is supported or not.
-		 */
 		this.hasDepthSensing = function () {
 
 			return depthSensing.texture !== null;
 
 		};
 
-		/**
-		 * Returns the depth sensing mesh.
-		 *
-		 * See {@link WebXRDepthSensing#getMesh}.
-		 *
-		 * @return {Mesh} The depth sensing mesh.
-		 */
 		this.getDepthSensingMesh = function () {
 
 			return depthSensing.getMesh( cameraXR );
 
 		};
 
-		/**
-		 * Retrieves an opaque texture from the view-aligned {@link XRCamera}.
-		 * Only available during the current animation loop.
-		 *
-		 * @param {XRCamera} xrCamera - The camera to query.
-		 * @return {?Texture} An opaque texture representing the current raw camera frame.
-		 */
 		this.getCameraTexture = function ( xrCamera ) {
 
 			return cameraAccessTextures[ xrCamera ];
@@ -15830,13 +15420,6 @@ function WebGLUniformsGroups( gl, info, capabilities, state ) {
 
 }
 
-/**
- * Precomputed DFG LUT for physically based specular lighting, used by both
- * image-based lighting and direct-light multi-scattering energy compensation
- * Resolution: 16x16
- * Samples: 4096 per texel
- * Format: RG16F (2 half floats per texel: scale, bias)
- */
 
 
 const DATA = new Uint16Array( [
@@ -15879,18 +15462,8 @@ function getDFGLUT() {
 
 }
 
-/**
- * This renderer uses WebGL 2 to display scenes.
- *
- * WebGL 1 is not supported since `r163`.
- */
 class WebGLRenderer {
 
-	/**
-	 * Constructs a new WebGL renderer.
-	 *
-	 * @param {WebGLRenderer~Options} [parameters] - The configuration parameter.
-	 */
 	constructor( parameters = {} ) {
 
 		const {
@@ -15908,13 +15481,6 @@ class WebGLRenderer {
 			outputBufferType = UnsignedByteType,
 		} = parameters;
 
-		/**
-		 * This flag can be used for type testing.
-		 *
-		 * @type {boolean}
-		 * @readonly
-		 * @default true
-		 */
 		this.isWebGLRenderer = true;
 
 		let _alpha;
@@ -15971,153 +15537,45 @@ class WebGLRenderer {
 
 		// public properties
 
-		/**
-		 * A canvas where the renderer draws its output. This is automatically created by the renderer
-		 * in the constructor (if not provided already); you just need to add it to your page like so:
-		 * ```js
-		 * document.body.appendChild( renderer.domElement );
-		 * ```
-		 *
-		 * @type {HTMLCanvasElement|OffscreenCanvas}
-		 */
 		this.domElement = canvas;
 
-		/**
-		 * A object with debug configuration settings.
-		 *
-		 * - `checkShaderErrors`: If it is `true`, defines whether material shader programs are
-		 * checked for errors during compilation and linkage process. It may be useful to disable
-		 * this check in production for performance gain. It is strongly recommended to keep these
-		 * checks enabled during development. If the shader does not compile and link, it will not
-		 * work and associated material will not render.
-		 * - `onShaderError(gl, program, glVertexShader,glFragmentShader)`: A callback function that
-		 * can be used for custom error reporting. The callback receives the WebGL context, an instance
-		 * of WebGLProgram as well two instances of WebGLShader representing the vertex and fragment shader.
-		 * Assigning a custom function disables the default error reporting.
-		 *
-		 * @type {Object}
-		 */
 		this.debug = {
 
-			/**
-			 * Enables error checking and reporting when shader programs are being compiled.
-			 * @type {boolean}
-			 */
 			checkShaderErrors: true,
-			/**
-			 * Diagnostics configuration for the shader generation. Only relevant for TSL.
-			 * @type {Object}
-			 * @property {boolean} keywords - Whether declaration names that collide with reserved keywords of the shading language should be renamed or not.
-			 */
 			diagnostics: {
 				keywords: false
 			},
-			/**
-			 * Callback for custom error reporting.
-			 * @type {?Function}
-			 */
 			onShaderError: null
 		};
 
 		// clearing
 
-		/**
-		 * Whether the renderer should automatically clear its output before rendering a frame or not.
-		 *
-		 * @type {boolean}
-		 * @default true
-		 */
 		this.autoClear = true;
 
-		/**
-		 * If {@link WebGLRenderer#autoClear} set to `true`, whether the renderer should clear
-		 * the color buffer or not.
-		 *
-		 * @type {boolean}
-		 * @default true
-		 */
 		this.autoClearColor = true;
 
-		/**
-		 * If {@link WebGLRenderer#autoClear} set to `true`, whether the renderer should clear
-		 * the depth buffer or not.
-		 *
-		 * @type {boolean}
-		 * @default true
-		 */
 		this.autoClearDepth = true;
 
-		/**
-		 * If {@link WebGLRenderer#autoClear} set to `true`, whether the renderer should clear
-		 * the stencil buffer or not.
-		 *
-		 * @type {boolean}
-		 * @default true
-		 */
 		this.autoClearStencil = true;
 
 		// scene graph
 
-		/**
-		 * Whether the renderer should sort objects or not.
-		 *
-		 * Note: Sorting is used to attempt to properly render objects that have some
-		 * degree of transparency. By definition, sorting objects may not work in all
-		 * cases. Depending on the needs of application, it may be necessary to turn
-		 * off sorting and use other methods to deal with transparency rendering e.g.
-		 * manually determining each object's rendering order.
-		 *
-		 * @type {boolean}
-		 * @default true
-		 */
 		this.sortObjects = true;
 
 		// user-defined clipping
 
-		/**
-		 * User-defined clipping planes specified in world space. These planes apply globally.
-		 * Points in space whose dot product with the plane is negative are cut away.
-		 *
-		 * @type {Array<Plane>}
-		 */
 		this.clippingPlanes = [];
 
-		/**
-		 * Whether the renderer respects object-level clipping planes or not.
-		 *
-		 * @type {boolean}
-		 * @default false
-		 */
 		this.localClippingEnabled = false;
 
 		// tone mapping
 
-		/**
-		 * The tone mapping technique of the renderer.
-		 *
-		 * @type {(NoToneMapping|LinearToneMapping|ReinhardToneMapping|CineonToneMapping|ACESFilmicToneMapping|CustomToneMapping|AgXToneMapping|NeutralToneMapping)}
-		 * @default NoToneMapping
-		 */
 		this.toneMapping = NoToneMapping;
 
-		/**
-		 * Exposure level of tone mapping.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
 		this.toneMappingExposure = 1.0;
 
 		// transmission
 
-		/**
-		 * The normalized resolution scale for the transmission render target, measured in percentage
-		 * of viewport dimensions. Lowering this value can result in significant performance improvements
-		 * when using {@link MeshPhysicalMaterial#transmission}.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
 		this.transmissionResolutionScale = 1.0;
 
 		// internal properties
@@ -16308,79 +15766,20 @@ class WebGLRenderer {
 
 			info.programs = programCache.programs;
 
-			/**
-			 * Holds details about the capabilities of the current rendering context.
-			 *
-			 * @name WebGLRenderer#capabilities
-			 * @type {WebGLRenderer~Capabilities}
-			 */
 			_this.capabilities = capabilities;
 
-			/**
-			 * Provides methods for retrieving and testing WebGL extensions.
-			 *
-			 * - `get(extensionName:string)`: Used to check whether a WebGL extension is supported
-			 * and return the extension object if available.
-			 * - `has(extensionName:string)`: returns `true` if the extension is supported.
-			 *
-			 * @name WebGLRenderer#extensions
-			 * @type {Object}
-			 */
 			_this.extensions = extensions;
 
-			/**
-			 * Used to track properties of other objects like native WebGL objects.
-			 *
-			 * @name WebGLRenderer#properties
-			 * @type {Object}
-			 */
 			_this.properties = properties;
 
-			/**
-			 * Manages the render lists of the renderer.
-			 *
-			 * @name WebGLRenderer#renderLists
-			 * @type {Object}
-			 */
 			_this.renderLists = renderLists;
 
 
 
-			/**
-			 * Interface for managing shadows.
-			 *
-			 * @name WebGLRenderer#shadowMap
-			 * @type {WebGLRenderer~ShadowMap}
-			 */
 			_this.shadowMap = shadowMap;
 
-			/**
-			 * Interface for managing the WebGL state.
-			 *
-			 * @name WebGLRenderer#state
-			 * @type {Object}
-			 */
 			_this.state = state;
 
-			/**
-			 * Holds a series of statistical information about the GPU memory
-			 * and the rendering process. Useful for debugging and monitoring.
-			 *
-			 * By default these data are reset at each render call but when having
-			 * multiple render passes per frame (e.g. when using post processing) it can
-			 * be preferred to reset with a custom pattern. First, set `autoReset` to
-			 * `false`.
-			 * ```js
-			 * renderer.info.autoReset = false;
-			 * ```
-			 * Call `reset()` whenever you have finished to render a single frame.
-			 * ```js
-			 * renderer.info.reset();
-			 * ```
-			 *
-			 * @name WebGLRenderer#info
-			 * @type {WebGLRenderer~Info}
-			 */
 			_this.info = info;
 
 		}
@@ -16397,38 +15796,20 @@ class WebGLRenderer {
 
 		const xr = new WebXRManager( _this, _gl );
 
-		/**
-		 * A reference to the XR manager.
-		 *
-		 * @type {WebXRManager}
-		 */
 		this.xr = xr;
 
-		/**
-		 * Returns the rendering context.
-		 *
-		 * @return {WebGL2RenderingContext} The rendering context.
-		 */
 		this.getContext = function () {
 
 			return _gl;
 
 		};
 
-		/**
-		 * Returns the rendering context attributes.
-		 *
-		 * @return {WebGLContextAttributes} The rendering context attributes.
-		 */
 		this.getContextAttributes = function () {
 
 			return _gl.getContextAttributes();
 
 		};
 
-		/**
-		 * Simulates a loss of the WebGL context. This requires support for the `WEBGL_lose_context` extension.
-		 */
 		this.forceContextLoss = function () {
 
 			const extension = extensions.get( 'WEBGL_lose_context' );
@@ -16436,9 +15817,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Simulates a restore of the WebGL context. This requires support for the `WEBGL_lose_context` extension.
-		 */
 		this.forceContextRestore = function () {
 
 			const extension = extensions.get( 'WEBGL_lose_context' );
@@ -16446,22 +15824,12 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Returns the pixel ratio.
-		 *
-		 * @return {number} The pixel ratio.
-		 */
 		this.getPixelRatio = function () {
 
 			return _pixelRatio;
 
 		};
 
-		/**
-		 * Sets the given pixel ratio and resizes the canvas if necessary.
-		 *
-		 * @param {number} value - The pixel ratio.
-		 */
 		this.setPixelRatio = function ( value ) {
 
 			if ( value === undefined ) return;
@@ -16472,27 +15840,12 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Returns the renderer's size in logical pixels. This method does not honor the pixel ratio.
-		 *
-		 * @param {Vector2} target - The method writes the result in this target object.
-		 * @return {Vector2} The renderer's size in logical pixels.
-		 */
 		this.getSize = function ( target ) {
 
 			return target.set( _width, _height );
 
 		};
 
-		/**
-		 * Resizes the output canvas to (width, height) with device pixel ratio taken
-		 * into account, and also sets the viewport to fit that size, starting in (0,
-		 * 0). Setting `updateStyle` to false prevents any style changes to the output canvas.
-		 *
-		 * @param {number} width - The width in logical pixels.
-		 * @param {number} height - The height in logical pixels.
-		 * @param {boolean} [updateStyle=true] - Whether to update the `style` attribute of the canvas or not.
-		 */
 		this.setSize = function ( width, height, updateStyle = true ) {
 
 			if ( xr.isPresenting ) {
@@ -16525,31 +15878,12 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Returns the drawing buffer size in physical pixels. This method honors the pixel ratio.
-		 *
-		 * @param {Vector2} target - The method writes the result in this target object.
-		 * @return {Vector2} The drawing buffer size.
-		 */
 		this.getDrawingBufferSize = function ( target ) {
 
 			return target.set( _width * _pixelRatio, _height * _pixelRatio ).floor();
 
 		};
 
-		/**
-		 * This method allows to define the drawing buffer size by specifying
-		 * width, height and pixel ratio all at once. The size of the drawing
-		 * buffer is computed with this formula:
-		 * ```js
-		 * size.x = width * pixelRatio;
-		 * size.y = height * pixelRatio;
-		 * ```
-		 *
-		 * @param {number} width - The width in logical pixels.
-		 * @param {number} height - The height in logical pixels.
-		 * @param {number} pixelRatio - The pixel ratio.
-		 */
 		this.setDrawingBufferSize = function ( width, height, pixelRatio ) {
 
 			_width = width;
@@ -16564,11 +15898,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Sets the post-processing effects to be applied after rendering.
-		 *
-		 * @param {Array} effects - An array of post-processing effects.
-		 */
 		this.setEffects = function ( effects ) {
 
 			if ( _outputBufferType === UnsignedByteType ) {
@@ -16597,39 +15926,18 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Returns the current viewport definition.
-		 *
-		 * @param {Vector2} target - The method writes the result in this target object.
-		 * @return {Vector2} The current viewport definition.
-		 */
 		this.getCurrentViewport = function ( target ) {
 
 			return target.copy( _currentViewport );
 
 		};
 
-		/**
-		 * Returns the viewport definition.
-		 *
-		 * @param {Vector4} target - The method writes the result in this target object.
-		 * @return {Vector4} The viewport definition.
-		 */
 		this.getViewport = function ( target ) {
 
 			return target.copy( _viewport );
 
 		};
 
-		/**
-		 * Sets the viewport to render from `(x, y)` to `(x + width, y + height)`.
-		 *
-		 * @param {number | Vector4} x - The horizontal coordinate for the lower left corner of the viewport origin in logical pixel unit.
-		 * Or alternatively a four-component vector specifying all the parameters of the viewport.
-		 * @param {number} y - The vertical coordinate for the lower left corner of the viewport origin  in logical pixel unit.
-		 * @param {number} width - The width of the viewport in logical pixel unit.
-		 * @param {number} height - The height of the viewport in logical pixel unit.
-		 */
 		this.setViewport = function ( x, y, width, height ) {
 
 			if ( x.isVector4 ) {
@@ -16646,27 +15954,12 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Returns the scissor region.
-		 *
-		 * @param {Vector4} target - The method writes the result in this target object.
-		 * @return {Vector4} The scissor region.
-		 */
 		this.getScissor = function ( target ) {
 
 			return target.copy( _scissor );
 
 		};
 
-		/**
-		 * Sets the scissor region to render from `(x, y)` to `(x + width, y + height)`.
-		 *
-		 * @param {number | Vector4} x - The horizontal coordinate for the lower left corner of the scissor region origin in logical pixel unit.
-		 * Or alternatively a four-component vector specifying all the parameters of the scissor region.
-		 * @param {number} y - The vertical coordinate for the lower left corner of the scissor region origin  in logical pixel unit.
-		 * @param {number} width - The width of the scissor region in logical pixel unit.
-		 * @param {number} height - The height of the scissor region in logical pixel unit.
-		 */
 		this.setScissor = function ( x, y, width, height ) {
 
 			if ( x.isVector4 ) {
@@ -16683,48 +15976,24 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Returns `true` if the scissor test is enabled.
-		 *
-		 * @return {boolean} Whether the scissor test is enabled or not.
-		 */
 		this.getScissorTest = function () {
 
 			return _scissorTest;
 
 		};
 
-		/**
-		 * Enable or disable the scissor test. When this is enabled, only the pixels
-		 * within the defined scissor area will be affected by further renderer
-		 * actions.
-		 *
-		 * @param {boolean} boolean - Whether the scissor test is enabled or not.
-		 */
 		this.setScissorTest = function ( boolean ) {
 
 			state.setScissorTest( _scissorTest = boolean );
 
 		};
 
-		/**
-		 * Sets a custom opaque sort function for the render lists. Pass `null`
-		 * to use the default `painterSortStable` function.
-		 *
-		 * @param {?Function} method - The opaque sort function.
-		 */
 		this.setOpaqueSort = function ( method ) {
 
 			_opaqueSort = method;
 
 		};
 
-		/**
-		 * Sets a custom transparent sort function for the render lists. Pass `null`
-		 * to use the default `reversePainterSortStable` function.
-		 *
-		 * @param {?Function} method - The opaque sort function.
-		 */
 		this.setTransparentSort = function ( method ) {
 
 			_transparentSort = method;
@@ -16733,60 +16002,30 @@ class WebGLRenderer {
 
 		// Clearing
 
-		/**
-		 * Returns the clear color.
-		 *
-		 * @param {Color} target - The method writes the result in this target object.
-		 * @return {Color} The clear color.
-		 */
 		this.getClearColor = function ( target ) {
 
 			return target.copy( background.getClearColor() );
 
 		};
 
-		/**
-		 * Sets the clear color and alpha.
-		 *
-		 * @param {Color} color - The clear color.
-		 * @param {number} [alpha=1] - The clear alpha.
-		 */
 		this.setClearColor = function () {
 
 			background.setClearColor( ...arguments );
 
 		};
 
-		/**
-		 * Returns the clear alpha. Ranges within `[0,1]`.
-		 *
-		 * @return {number} The clear alpha.
-		 */
 		this.getClearAlpha = function () {
 
 			return background.getClearAlpha();
 
 		};
 
-		/**
-		 * Sets the clear alpha.
-		 *
-		 * @param {number} alpha - The clear alpha.
-		 */
 		this.setClearAlpha = function () {
 
 			background.setClearAlpha( ...arguments );
 
 		};
 
-		/**
-		 * Tells the renderer to clear its color, depth or stencil drawing buffer(s).
-		 * This method initializes the buffers to the current clear color values.
-		 *
-		 * @param {boolean} [color=true] - Whether the color buffer should be cleared or not.
-		 * @param {boolean} [depth=true] - Whether the depth buffer should be cleared or not.
-		 * @param {boolean} [stencil=true] - Whether the stencil buffer should be cleared or not.
-		 */
 		this.clear = function ( color = true, depth = true, stencil = true ) {
 
 			let bits = 0;
@@ -16863,40 +16102,24 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Clears the color buffer. Equivalent to calling `renderer.clear( true, false, false )`.
-		 */
 		this.clearColor = function () {
 
 			this.clear( true, false, false );
 
 		};
 
-		/**
-		 * Clears the depth buffer. Equivalent to calling `renderer.clear( false, true, false )`.
-		 */
 		this.clearDepth = function () {
 
 			this.clear( false, true, false );
 
 		};
 
-		/**
-		 * Clears the stencil buffer. Equivalent to calling `renderer.clear( false, false, true )`.
-		 */
 		this.clearStencil = function () {
 
 			this.clear( false, false, true );
 
 		};
 
-		/**
-		 * Sets a compatibility node builder for rendering node materials with WebGLRenderer.
-		 * This enables using TSL (Three.js Shading Language) node materials to prepare
-		 * for migration to WebGPURenderer.
-		 *
-		 * @param {WebGLNodesHandler} nodesHandler - The node builder instance.
-		 */
 		this.setNodesHandler = function ( nodesHandler ) {
 
 			nodesHandler.setRenderer( this );
@@ -16904,10 +16127,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Frees the GPU-related resources allocated by this instance. Call this
-		 * method whenever this instance is no longer used in your app.
-		 */
 		this.dispose = function () {
 
 			canvas.removeEventListener( 'webglcontextlost', onContextLost, false );
@@ -17208,18 +16427,6 @@ class WebGLRenderer {
 
 		}
 
-		/**
-		 * Compiles all materials in the scene with the camera. This is useful to precompile shaders
-		 * before the first rendering. If you want to add a 3D object to an existing scene, use the third
-		 * optional parameter for applying the target scene.
-		 *
-		 * Note that the (target) scene's lighting and environment must be configured before calling this method.
-		 *
-		 * @param {Object3D} scene - The scene or another type of 3D object to precompile.
-		 * @param {Camera} camera - The camera.
-		 * @param {?Scene} [targetScene=null] - The target scene.
-		 * @return {Set<Material>} The precompiled materials.
-		 */
 		this.compile = function ( scene, camera, targetScene = null ) {
 
 			if ( targetScene === null ) targetScene = scene;
@@ -17327,18 +16534,6 @@ class WebGLRenderer {
 
 		// compileAsync
 
-		/**
-		 * Asynchronous version of {@link WebGLRenderer#compile}.
-		 *
-		 * This method makes use of the `KHR_parallel_shader_compile` WebGL extension. Hence,
-		 * it is recommended to use this version of `compile()` whenever possible.
-		 *
-		 * @async
-		 * @param {Object3D} scene - The scene or another type of 3D object to precompile.
-		 * @param {Camera} camera - The camera.
-		 * @param {?Scene} [targetScene=null] - The target scene.
-		 * @return {Promise} A Promise that resolves when the given scene can be rendered without unnecessary stalling due to shader compilation.
-		 */
 		this.compileAsync = function ( scene, camera, targetScene = null ) {
 
 			const materials = this.compile( scene, camera, targetScene );
@@ -17426,13 +16621,6 @@ class WebGLRenderer {
 
 		if ( typeof self !== 'undefined' ) animation.setContext( self );
 
-		/**
-		 * Applications are advised to always define the animation loop
-		 * with this method and not manually with `requestAnimationFrame()`
-		 * for best compatibility.
-		 *
-		 * @param {?onAnimationCallback} callback - The application's animation loop.
-		 */
 		this.setAnimationLoop = function ( callback ) {
 
 			onAnimationFrameCallback = callback;
@@ -17447,20 +16635,6 @@ class WebGLRenderer {
 
 		// Rendering
 
-		/**
-		 * Renders the given scene (or other type of 3D object) using the given camera.
-		 *
-		 * The render is done to a previously specified render target set by calling {@link WebGLRenderer#setRenderTarget}
-		 * or to the canvas as usual.
-		 *
-		 * By default render buffers are cleared before rendering but you can prevent
-		 * this by setting the property `autoClear` to `false`. If you want to prevent
-		 * only certain buffers being cleared you can `autoClearColor`, `autoClearDepth`
-		 * or `autoClearStencil` to `false`. To force a clear, use {@link WebGLRenderer#clear}.
-		 *
-		 * @param {Object3D} scene - The scene to render.
-		 * @param {Camera} camera - The camera.
-		 */
 		this.render = function ( scene, camera ) {
 
 			if ( camera !== undefined && camera.isCamera !== true ) {
@@ -18709,34 +17883,18 @@ class WebGLRenderer {
 
 		}
 
-		/**
-		 * Returns the active cube face.
-		 *
-		 * @return {number} The active cube face.
-		 */
 		this.getActiveCubeFace = function () {
 
 			return _currentActiveCubeFace;
 
 		};
 
-		/**
-		 * Returns the active mipmap level.
-		 *
-		 * @return {number} The active mipmap level.
-		 */
 		this.getActiveMipmapLevel = function () {
 
 			return _currentActiveMipmapLevel;
 
 		};
 
-		/**
-		 * Returns the active render target.
-		 *
-		 * @return {?WebGLRenderTarget} The active render target. Returns `null` if no render target
-		 * is currently set.
-		 */
 		this.getRenderTarget = function () {
 
 			return _currentRenderTarget;
@@ -18771,15 +17929,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Sets the active rendertarget.
-		 *
-		 * @param {?WebGLRenderTarget} renderTarget - The render target to set. When `null` is given,
-		 * the canvas is set as the active render target instead.
-		 * @param {number} [activeCubeFace=0] - The active cube face when using a cube render target.
-		 * Indicates the z layer to render in to when using 3D or array render targets.
-		 * @param {number} [activeMipmapLevel=0] - The active mipmap level.
-		 */
 		this.setRenderTarget = function ( renderTarget, activeCubeFace = 0, activeMipmapLevel = 0 ) {
 
 			_currentRenderTarget = renderTarget;
@@ -18966,18 +18115,6 @@ class WebGLRenderer {
 
 		}
 
-		/**
-		 * Reads the pixel data from the given render target into the given buffer.
-		 *
-		 * @param {WebGLRenderTarget} renderTarget - The render target to read from.
-		 * @param {number} x - The `x` coordinate of the copy region's origin.
-		 * @param {number} y - The `y` coordinate of the copy region's origin.
-		 * @param {number} width - The width of the copy region.
-		 * @param {number} height - The height of the copy region.
-		 * @param {TypedArray} buffer - The result buffer.
-		 * @param {number} [activeCubeFaceIndex] - The active cube face index.
-		 * @param {number} [textureIndex=0] - The texture index of an MRT render target.
-		 */
 		this.readRenderTargetPixels = function ( renderTarget, x, y, width, height, buffer, activeCubeFaceIndex, textureIndex = 0 ) {
 
 			if ( ! ( renderTarget && renderTarget.isWebGLRenderTarget ) ) {
@@ -19049,22 +18186,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Asynchronous, non-blocking version of {@link WebGLRenderer#readRenderTargetPixels}.
-		 *
-		 * It is recommended to use this version of `readRenderTargetPixels()` whenever possible.
-		 *
-		 * @async
-		 * @param {WebGLRenderTarget} renderTarget - The render target to read from.
-		 * @param {number} x - The `x` coordinate of the copy region's origin.
-		 * @param {number} y - The `y` coordinate of the copy region's origin.
-		 * @param {number} width - The width of the copy region.
-		 * @param {number} height - The height of the copy region.
-		 * @param {TypedArray} buffer - The result buffer.
-		 * @param {number} [activeCubeFaceIndex] - The active cube face index.
-		 * @param {number} [textureIndex=0] - The texture index of an MRT render target.
-		 * @return {Promise<TypedArray>} A Promise that resolves when the read has been finished. The resolve provides the read data as a typed array.
-		 */
 		this.readRenderTargetPixelsAsync = async function ( renderTarget, x, y, width, height, buffer, activeCubeFaceIndex, textureIndex = 0 ) {
 
 			if ( ! ( renderTarget && renderTarget.isWebGLRenderTarget ) ) {
@@ -19150,13 +18271,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Copies pixels from the current bound framebuffer into the given texture.
-		 *
-		 * @param {FramebufferTexture} texture - The texture.
-		 * @param {?Vector2} [position=null] - The start position of the copy operation.
-		 * @param {number} [level=0] - The mip level. The default represents the base mip.
-		 */
 		this.copyFramebufferToTexture = function ( texture, position = null, level = 0 ) {
 
 			const levelScale = Math.pow( 2, - level );
@@ -19175,19 +18289,6 @@ class WebGLRenderer {
 		};
 
 
-		/**
-		 * Copies data of the given source texture into a destination texture.
-		 *
-		 * When using render target textures as `srcTexture` and `dstTexture`, you must make sure both render targets are initialized
-		 * {@link WebGLRenderer#initRenderTarget}.
-		 *
-		 * @param {Texture} srcTexture - The source texture.
-		 * @param {Texture} dstTexture - The destination texture.
-		 * @param {?(Box2|Box3)} [srcRegion=null] - A bounding box which describes the source region. Can be two or three-dimensional.
-		 * @param {?(Vector2|Vector3)} [dstPosition=null] - A vector that represents the origin of the destination region. Can be two or three-dimensional.
-		 * @param {number} [srcLevel=0] - The source mipmap level to copy.
-		 * @param {?number} [dstLevel=0] - The destination mipmap level.
-		 */
 		this.copyTextureToTexture = function ( srcTexture, dstTexture, srcRegion = null, dstPosition = null, srcLevel = 0, dstLevel = 0 ) {
 
 			// gather the necessary dimensions to copy
@@ -19424,13 +18525,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Initializes the given WebGLRenderTarget memory. Useful for initializing a render target so data
-		 * can be copied into it using {@link WebGLRenderer#copyTextureToTexture} before it has been
-		 * rendered to.
-		 *
-		 * @param {WebGLRenderTarget} target - The render target.
-		 */
 		this.initRenderTarget = function ( target ) {
 
 			if ( properties.get( target ).__webglFramebuffer === undefined ) {
@@ -19441,12 +18535,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Initializes the given texture. Useful for preloading a texture rather than waiting until first
-		 * render (which can cause noticeable lags due to decode and GPU upload overhead).
-		 *
-		 * @param {Texture} texture - The texture.
-		 */
 		this.initTexture = function ( texture ) {
 
 			if ( texture.isCubeTexture ) {
@@ -19471,11 +18559,6 @@ class WebGLRenderer {
 
 		};
 
-		/**
-		 * Can be used to reset the internal WebGL state. This method is mostly
-		 * relevant for applications which share a single WebGL context across
-		 * multiple WebGL libraries.
-		 */
 		this.resetState = function () {
 
 			_currentActiveCubeFace = 0;
@@ -19495,27 +18578,12 @@ class WebGLRenderer {
 
 	}
 
-	/**
-	 * Defines the coordinate system of the renderer.
-	 *
-	 * In `WebGLRenderer`, the value is always `WebGLCoordinateSystem`.
-	 *
-	 * @type {WebGLCoordinateSystem|WebGPUCoordinateSystem}
-	 * @default WebGLCoordinateSystem
-	 * @readonly
-	 */
 	get coordinateSystem() {
 
 		return WebGLCoordinateSystem;
 
 	}
 
-	/**
-	 * Defines the output color space of the renderer.
-	 *
-	 * @type {SRGBColorSpace|LinearSRGBColorSpace}
-	 * @default SRGBColorSpace
-	 */
 	get outputColorSpace() {
 
 		return this._outputColorSpace;

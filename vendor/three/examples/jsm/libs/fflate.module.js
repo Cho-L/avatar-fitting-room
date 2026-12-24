@@ -171,9 +171,6 @@ var slc = function (v, s, e) {
     // can't use .constructor in case user-supplied
     return new u8(v.subarray(s, e));
 };
-/**
- * Codes for errors generated within this library
- */
 export var FlateErrorCode = {
     UnexpectedEOF: 0,
     InvalidBlockType: 1,
@@ -1027,9 +1024,6 @@ function StrmOpt(opts, cb) {
     this.ondata = cb;
     return opts;
 }
-/**
- * Streaming DEFLATE compression
- */
 var Deflate = /*#__PURE__*/ (function () {
     function Deflate(opts, cb) {
         if (typeof opts == 'function')
@@ -1049,11 +1043,6 @@ var Deflate = /*#__PURE__*/ (function () {
     Deflate.prototype.p = function (c, f) {
         this.ondata(dopt(c, this.o, 0, 0, this.s), f);
     };
-    /**
-     * Pushes a chunk to be deflated
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     Deflate.prototype.push = function (chunk, final) {
         if (!this.ondata)
             err(5);
@@ -1090,14 +1079,6 @@ var Deflate = /*#__PURE__*/ (function () {
             this.b = et;
         }
     };
-    /**
-     * Flushes buffered uncompressed data. Useful to immediately retrieve the
-     * deflated output for small inputs.
-     * @param sync Whether to flush to a byte boundary. A sync flush takes 4-5
-     *             extra bytes, but guarantees all pushed data is immediately
-     *             decompressible. A separate DEFLATE stream may be concatenated
-     *             with the current output after a sync flush.
-     */
     Deflate.prototype.flush = function (sync) {
         if (!this.ondata)
             err(5);
@@ -1119,9 +1100,6 @@ var Deflate = /*#__PURE__*/ (function () {
     return Deflate;
 }());
 export { Deflate };
-/**
- * Asynchronous streaming DEFLATE compression
- */
 var AsyncDeflate = /*#__PURE__*/ (function () {
     function AsyncDeflate(opts, cb) {
         astrmify([
@@ -1144,18 +1122,9 @@ export function deflate(data, opts, cb) {
         bDflt,
     ], function (ev) { return pbf(deflateSync(ev.data[0], ev.data[1])); }, 0, cb);
 }
-/**
- * Compresses data with DEFLATE without any wrapper
- * @param data The data to compress
- * @param opts The compression options
- * @returns The deflated version of the data
- */
 export function deflateSync(data, opts) {
     return dopt(data, opts || {}, 0, 0);
 }
-/**
- * Streaming DEFLATE decompression
- */
 var Inflate = /*#__PURE__*/ (function () {
     function Inflate(opts, cb) {
         // no StrmOpt here to avoid adding to workerizer
@@ -1189,20 +1158,12 @@ var Inflate = /*#__PURE__*/ (function () {
         this.o = slc(dt, this.s.b - 32768), this.s.b = this.o.length;
         this.p = slc(this.p, (this.s.p / 8) | 0), this.s.p &= 7;
     };
-    /**
-     * Pushes a chunk to be inflated
-     * @param chunk The chunk to push
-     * @param final Whether this is the final chunk
-     */
     Inflate.prototype.push = function (chunk, final) {
         this.e(chunk), this.c(final);
     };
     return Inflate;
 }());
 export { Inflate };
-/**
- * Asynchronous streaming DEFLATE decompression
- */
 var AsyncInflate = /*#__PURE__*/ (function () {
     function AsyncInflate(opts, cb) {
         astrmify([
@@ -1229,9 +1190,6 @@ export function inflateSync(data, opts) {
     return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
 }
 // before you yell at me for not just using extends, my reason is that TS inheritance is hard to workerize.
-/**
- * Streaming GZIP compression
- */
 var Gzip = /*#__PURE__*/ (function () {
     function Gzip(opts, cb) {
         this.c = crc();
@@ -1239,11 +1197,6 @@ var Gzip = /*#__PURE__*/ (function () {
         this.v = 1;
         Deflate.call(this, opts, cb);
     }
-    /**
-     * Pushes a chunk to be GZIPped
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     Gzip.prototype.push = function (chunk, final) {
         this.c.p(chunk);
         this.l += chunk.length;
@@ -1257,22 +1210,12 @@ var Gzip = /*#__PURE__*/ (function () {
             wbytes(raw, raw.length - 8, this.c.d()), wbytes(raw, raw.length - 4, this.l);
         this.ondata(raw, f);
     };
-    /**
-     * Flushes buffered uncompressed data. Useful to immediately retrieve the
-     * GZIPped output for small inputs.
-     * @param sync Whether to flush to a byte boundary. A sync flush takes 4-5
-     *             extra bytes, but guarantees all pushed data is immediately
-     *             decompressible.
-     */
     Gzip.prototype.flush = function (sync) {
         Deflate.prototype.flush.call(this, sync);
     };
     return Gzip;
 }());
 export { Gzip };
-/**
- * Asynchronous streaming GZIP compression
- */
 var AsyncGzip = /*#__PURE__*/ (function () {
     function AsyncGzip(opts, cb) {
         astrmify([
@@ -1298,12 +1241,6 @@ export function gzip(data, opts, cb) {
         function () { return [gzipSync]; }
     ], function (ev) { return pbf(gzipSync(ev.data[0], ev.data[1])); }, 2, cb);
 }
-/**
- * Compresses data with GZIP
- * @param data The data to compress
- * @param opts The compression options
- * @returns The gzipped version of the data
- */
 export function gzipSync(data, opts) {
     if (!opts)
         opts = {};
@@ -1312,20 +1249,12 @@ export function gzipSync(data, opts) {
     var d = dopt(data, opts, gzhl(opts), 8), s = d.length;
     return gzh(d, opts), wbytes(d, s - 8, c.d()), wbytes(d, s - 4, l), d;
 }
-/**
- * Streaming single or multi-member GZIP decompression
- */
 var Gunzip = /*#__PURE__*/ (function () {
     function Gunzip(opts, cb) {
         this.v = 1;
         this.r = 0;
         Inflate.call(this, opts, cb);
     }
-    /**
-     * Pushes a chunk to be GUNZIPped
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     Gunzip.prototype.push = function (chunk, final) {
         Inflate.prototype.e.call(this, chunk);
         this.r += chunk.length;
@@ -1358,9 +1287,6 @@ var Gunzip = /*#__PURE__*/ (function () {
     return Gunzip;
 }());
 export { Gunzip };
-/**
- * Asynchronous streaming single or multi-member GZIP decompression
- */
 var AsyncGunzip = /*#__PURE__*/ (function () {
     function AsyncGunzip(opts, cb) {
         var _this = this;
@@ -1394,20 +1320,12 @@ export function gunzipSync(data, opts) {
         err(6, 'invalid gzip data');
     return inflt(data.subarray(st, -8), { i: 2 }, opts && opts.out || new u8(gzl(data)), opts && opts.dictionary);
 }
-/**
- * Streaming Zlib compression
- */
 var Zlib = /*#__PURE__*/ (function () {
     function Zlib(opts, cb) {
         this.c = adler();
         this.v = 1;
         Deflate.call(this, opts, cb);
     }
-    /**
-     * Pushes a chunk to be zlibbed
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     Zlib.prototype.push = function (chunk, final) {
         this.c.p(chunk);
         Deflate.prototype.push.call(this, chunk, final);
@@ -1420,22 +1338,12 @@ var Zlib = /*#__PURE__*/ (function () {
             wbytes(raw, raw.length - 4, this.c.d());
         this.ondata(raw, f);
     };
-    /**
-     * Flushes buffered uncompressed data. Useful to immediately retrieve the
-     * zlibbed output for small inputs.
-     * @param sync Whether to flush to a byte boundary. A sync flush takes 4-5
-     *             extra bytes, but guarantees all pushed data is immediately
-     *             decompressible.
-     */
     Zlib.prototype.flush = function (sync) {
         Deflate.prototype.flush.call(this, sync);
     };
     return Zlib;
 }());
 export { Zlib };
-/**
- * Asynchronous streaming Zlib compression
- */
 var AsyncZlib = /*#__PURE__*/ (function () {
     function AsyncZlib(opts, cb) {
         astrmify([
@@ -1461,12 +1369,6 @@ export function zlib(data, opts, cb) {
         function () { return [zlibSync]; }
     ], function (ev) { return pbf(zlibSync(ev.data[0], ev.data[1])); }, 4, cb);
 }
-/**
- * Compress data with Zlib
- * @param data The data to compress
- * @param opts The compression options
- * @returns The zlib-compressed version of the data
- */
 export function zlibSync(data, opts) {
     if (!opts)
         opts = {};
@@ -1475,19 +1377,11 @@ export function zlibSync(data, opts) {
     var d = dopt(data, opts, opts.dictionary ? 6 : 2, 4);
     return zlh(d, opts), wbytes(d, d.length - 4, a.d()), d;
 }
-/**
- * Streaming Zlib decompression
- */
 var Unzlib = /*#__PURE__*/ (function () {
     function Unzlib(opts, cb) {
         Inflate.call(this, opts, cb);
         this.v = opts && opts.dictionary ? 2 : 1;
     }
-    /**
-     * Pushes a chunk to be unzlibbed
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     Unzlib.prototype.push = function (chunk, final) {
         Inflate.prototype.e.call(this, chunk);
         if (this.v) {
@@ -1507,9 +1401,6 @@ var Unzlib = /*#__PURE__*/ (function () {
     return Unzlib;
 }());
 export { Unzlib };
-/**
- * Asynchronous streaming Zlib decompression
- */
 var AsyncUnzlib = /*#__PURE__*/ (function () {
     function AsyncUnzlib(opts, cb) {
         astrmify([
@@ -1541,9 +1432,6 @@ export function unzlibSync(data, opts) {
 // Default algorithm for compression (used because having a known output size allows faster decompression)
 export { gzip as compress, AsyncGzip as AsyncCompress };
 export { gzipSync as compressSync, Gzip as Compress };
-/**
- * Streaming GZIP, Zlib, or raw DEFLATE decompression
- */
 var Decompress = /*#__PURE__*/ (function () {
     function Decompress(opts, cb) {
         this.o = StrmOpt.call(this, opts, cb) || {};
@@ -1559,11 +1447,6 @@ var Decompress = /*#__PURE__*/ (function () {
             _this.ondata(dat, final);
         };
     };
-    /**
-     * Pushes a chunk to be decompressed
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     Decompress.prototype.push = function (chunk, final) {
         if (!this.ondata)
             err(5);
@@ -1591,9 +1474,6 @@ var Decompress = /*#__PURE__*/ (function () {
     return Decompress;
 }());
 export { Decompress };
-/**
- * Asynchronous streaming GZIP, Zlib, or raw DEFLATE decompression
- */
 var AsyncDecompress = /*#__PURE__*/ (function () {
     function AsyncDecompress(opts, cb) {
         Decompress.call(this, opts, cb);
@@ -1613,11 +1493,6 @@ var AsyncDecompress = /*#__PURE__*/ (function () {
                 _this.ondrain(size);
         };
     };
-    /**
-     * Pushes a chunk to be decompressed
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     AsyncDecompress.prototype.push = function (chunk, final) {
         this.queuedSize += chunk.length;
         Decompress.prototype.push.call(this, chunk, final);
@@ -1636,12 +1511,6 @@ export function decompress(data, opts, cb) {
             ? inflate(data, opts, cb)
             : unzlib(data, opts, cb);
 }
-/**
- * Expands compressed GZIP, Zlib, or raw DEFLATE data, automatically detecting the format
- * @param data The data to decompress
- * @param opts The decompression options
- * @returns The decompressed version of the data
- */
 export function decompressSync(data, opts) {
     return (data[0] == 31 && data[1] == 139 && data[2] == 8)
         ? gunzipSync(data, opts)
@@ -1693,14 +1562,7 @@ var dutf8 = function (d) {
             r += String.fromCharCode((c & 15) << 12 | (d[i++] & 63) << 6 | (d[i++] & 63));
     }
 };
-/**
- * Streaming UTF-8 decoding
- */
 var DecodeUTF8 = /*#__PURE__*/ (function () {
-    /**
-     * Creates a UTF-8 decoding stream
-     * @param cb The callback to call whenever data is decoded
-     */
     function DecodeUTF8(cb) {
         this.ondata = cb;
         if (tds)
@@ -1708,11 +1570,6 @@ var DecodeUTF8 = /*#__PURE__*/ (function () {
         else
             this.p = et;
     }
-    /**
-     * Pushes a chunk to be decoded from UTF-8 binary
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     DecodeUTF8.prototype.push = function (chunk, final) {
         if (!this.ondata)
             err(5);
@@ -1744,22 +1601,10 @@ var DecodeUTF8 = /*#__PURE__*/ (function () {
     return DecodeUTF8;
 }());
 export { DecodeUTF8 };
-/**
- * Streaming UTF-8 encoding
- */
 var EncodeUTF8 = /*#__PURE__*/ (function () {
-    /**
-     * Creates a UTF-8 decoding stream
-     * @param cb The callback to call whenever data is encoded
-     */
     function EncodeUTF8(cb) {
         this.ondata = cb;
     }
-    /**
-     * Pushes a chunk to be encoded to UTF-8
-     * @param chunk The string data to push
-     * @param final Whether this is the last chunk
-     */
     EncodeUTF8.prototype.push = function (chunk, final) {
         if (!this.ondata)
             err(5);
@@ -1770,13 +1615,6 @@ var EncodeUTF8 = /*#__PURE__*/ (function () {
     return EncodeUTF8;
 }());
 export { EncodeUTF8 };
-/**
- * Converts a string into a Uint8Array for use with compression/decompression methods
- * @param str The string to encode
- * @param latin1 Whether or not to interpret the data as Latin-1. This should
- *               not need to be true unless decoding a binary string.
- * @returns The string encoded in UTF-8/Latin-1 binary
- */
 export function strToU8(str, latin1) {
     if (latin1) {
         var ar_1 = new u8(str.length);
@@ -1809,13 +1647,6 @@ export function strToU8(str, latin1) {
     }
     return slc(ar, 0, ai);
 }
-/**
- * Converts a Uint8Array to a string
- * @param dat The data to decode to string
- * @param latin1 Whether or not to interpret the data as Latin-1. This should
- *               not need to be true unless encoding to binary string.
- * @returns The original UTF-8/Latin-1 string
- */
 export function strFromU8(dat, latin1) {
     if (latin1) {
         var r = '';
@@ -1926,38 +1757,16 @@ var wzf = function (o, b, c, d, e) {
     wbytes(o, b + 12, d);
     wbytes(o, b + 16, e);
 };
-/**
- * A pass-through stream to keep data uncompressed in a ZIP archive.
- */
 var ZipPassThrough = /*#__PURE__*/ (function () {
-    /**
-     * Creates a pass-through stream that can be added to ZIP archives
-     * @param filename The filename to associate with this data stream
-     */
     function ZipPassThrough(filename) {
         this.filename = filename;
         this.c = crc();
         this.size = 0;
         this.compression = 0;
     }
-    /**
-     * Processes a chunk and pushes to the output stream. You can override this
-     * method in a subclass for custom behavior, but by default this passes
-     * the data through. You must call this.ondata(err, chunk, final) at some
-     * point in this method.
-     * @param chunk The chunk to process
-     * @param final Whether this is the last chunk
-     */
     ZipPassThrough.prototype.process = function (chunk, final) {
         this.ondata(null, chunk, final);
     };
-    /**
-     * Pushes a chunk to be added. If you are subclassing this with a custom
-     * compression algorithm, note that you must push data from the source
-     * file only, pre-compression.
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     ZipPassThrough.prototype.push = function (chunk, final) {
         if (!this.ondata)
             err(5);
@@ -1973,16 +1782,7 @@ var ZipPassThrough = /*#__PURE__*/ (function () {
 }());
 export { ZipPassThrough };
 // I don't extend because TypeScript extension adds 1kB of runtime bloat
-/**
- * Streaming DEFLATE compression for ZIP archives. Prefer using AsyncZipDeflate
- * for better performance
- */
 var ZipDeflate = /*#__PURE__*/ (function () {
-    /**
-     * Creates a DEFLATE stream that can be added to ZIP archives
-     * @param filename The filename to associate with this data stream
-     * @param opts The compression options
-     */
     function ZipDeflate(filename, opts) {
         var _this = this;
         if (!opts)
@@ -2002,26 +1802,13 @@ var ZipDeflate = /*#__PURE__*/ (function () {
             this.ondata(e, null, final);
         }
     };
-    /**
-     * Pushes a chunk to be deflated
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     ZipDeflate.prototype.push = function (chunk, final) {
         ZipPassThrough.prototype.push.call(this, chunk, final);
     };
     return ZipDeflate;
 }());
 export { ZipDeflate };
-/**
- * Asynchronous streaming DEFLATE compression for ZIP archives
- */
 var AsyncZipDeflate = /*#__PURE__*/ (function () {
-    /**
-     * Creates an asynchronous DEFLATE stream that can be added to ZIP archives
-     * @param filename The filename to associate with this data stream
-     * @param opts The compression options
-     */
     function AsyncZipDeflate(filename, opts) {
         var _this = this;
         if (!opts)
@@ -2037,11 +1824,6 @@ var AsyncZipDeflate = /*#__PURE__*/ (function () {
     AsyncZipDeflate.prototype.process = function (chunk, final) {
         this.d.push(chunk, final);
     };
-    /**
-     * Pushes a chunk to be deflated
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     AsyncZipDeflate.prototype.push = function (chunk, final) {
         ZipPassThrough.prototype.push.call(this, chunk, final);
     };
@@ -2049,24 +1831,12 @@ var AsyncZipDeflate = /*#__PURE__*/ (function () {
 }());
 export { AsyncZipDeflate };
 // TODO: Better tree shaking
-/**
- * A zippable archive to which files can incrementally be added
- */
 var Zip = /*#__PURE__*/ (function () {
-    /**
-     * Creates an empty ZIP archive to which files can be added
-     * @param cb The callback to call whenever data for the generated ZIP archive
-     *           is available
-     */
     function Zip(cb) {
         this.ondata = cb;
         this.u = [];
         this.d = 1;
     }
-    /**
-     * Adds a file to the ZIP archive
-     * @param file The file stream to add
-     */
     Zip.prototype.add = function (file) {
         var _this = this;
         if (!this.ondata)
@@ -2142,11 +1912,6 @@ var Zip = /*#__PURE__*/ (function () {
             this.u.push(uf_1);
         }
     };
-    /**
-     * Ends the process of adding files and prepares to emit the final chunks.
-     * This *must* be called after adding all desired files for the resulting
-     * ZIP file to work properly.
-     */
     Zip.prototype.end = function () {
         var _this = this;
         if (this.d & 2) {
@@ -2183,10 +1948,6 @@ var Zip = /*#__PURE__*/ (function () {
         this.ondata(null, out, true);
         this.d = 2;
     };
-    /**
-     * A method to terminate any internal workers used by the stream. Subsequent
-     * calls to add() will fail.
-     */
     Zip.prototype.terminate = function () {
         for (var _i = 0, _a = this.u; _i < _a.length; _i++) {
             var f = _a[_i];
@@ -2290,13 +2051,6 @@ export function zip(data, opts, cb) {
     }
     return tAll;
 }
-/**
- * Synchronously creates a ZIP file. Prefer using `zip` for better performance
- * with more than one file.
- * @param data The directory structure for the ZIP archive
- * @param opts The main options, merged with per-file options
- * @returns The generated ZIP archive
- */
 export function zipSync(data, opts) {
     if (!opts)
         opts = {};
@@ -2340,9 +2094,6 @@ export function zipSync(data, opts) {
     wzf(out, o, files.length, cdl, oe);
     return out;
 }
-/**
- * Streaming pass-through decompression for ZIP archives
- */
 var UnzipPassThrough = /*#__PURE__*/ (function () {
     function UnzipPassThrough() {
     }
@@ -2354,14 +2105,7 @@ var UnzipPassThrough = /*#__PURE__*/ (function () {
     return UnzipPassThrough;
 }());
 export { UnzipPassThrough };
-/**
- * Streaming DEFLATE decompression for ZIP archives. Prefer AsyncZipInflate for
- * better performance.
- */
 var UnzipInflate = /*#__PURE__*/ (function () {
-    /**
-     * Creates a DEFLATE decompression that can be used in ZIP archives
-     */
     function UnzipInflate() {
         var _this = this;
         this.i = new Inflate(function (dat, final) {
@@ -2380,13 +2124,7 @@ var UnzipInflate = /*#__PURE__*/ (function () {
     return UnzipInflate;
 }());
 export { UnzipInflate };
-/**
- * Asynchronous streaming DEFLATE decompression for ZIP archives
- */
 var AsyncUnzipInflate = /*#__PURE__*/ (function () {
-    /**
-     * Creates a DEFLATE decompression that can be used in ZIP archives
-     */
     function AsyncUnzipInflate(_, sz) {
         var _this = this;
         if (sz < 320000) {
@@ -2410,14 +2148,7 @@ var AsyncUnzipInflate = /*#__PURE__*/ (function () {
     return AsyncUnzipInflate;
 }());
 export { AsyncUnzipInflate };
-/**
- * A ZIP archive decompression stream that emits files as they are discovered
- */
 var Unzip = /*#__PURE__*/ (function () {
-    /**
-     * Creates a ZIP decompression stream
-     * @param cb The callback to call whenever a file in the ZIP archive is found
-     */
     function Unzip(cb) {
         this.onfile = cb;
         this.k = [];
@@ -2426,11 +2157,6 @@ var Unzip = /*#__PURE__*/ (function () {
         };
         this.p = et;
     }
-    /**
-     * Pushes a chunk to be unzipped
-     * @param chunk The chunk to push
-     * @param final Whether this is the last chunk
-     */
     Unzip.prototype.push = function (chunk, final) {
         var _this = this;
         if (!this.onfile)
@@ -2549,11 +2275,6 @@ var Unzip = /*#__PURE__*/ (function () {
             this.p = null;
         }
     };
-    /**
-     * Registers a decoder with the stream, allowing for files compressed with
-     * the compression type provided to be expanded correctly
-     * @param decoder The decoder constructor
-     */
     Unzip.prototype.register = function (decoder) {
         this.o[decoder.compression] = decoder;
     };
@@ -2649,13 +2370,6 @@ export function unzip(data, opts, cb) {
         cbd(null, {});
     return tAll;
 }
-/**
- * Synchronously decompresses a ZIP archive. Prefer using `unzip` for better
- * performance with more than one file.
- * @param data The raw compressed ZIP file
- * @param opts The ZIP extraction options
- * @returns The decompressed files
- */
 export function unzipSync(data, opts) {
     var files = {};
     var e = data.length - 22;
