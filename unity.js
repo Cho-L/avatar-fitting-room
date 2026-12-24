@@ -1,5 +1,5 @@
 // 유니티 프리팹·재질 읽기: 제작자가 정한 크기, 재질, 켜고 끈 부위, 쉐이프키를 그대로 가져온다.
-import {text,ext,size,base,stem} from './reader.js?v=12.24-10';
+import {text,ext,size,base,stem} from './reader.js?v=12.24-11';
 const M64=(1n<<64n)-1n,M63=(1n<<63n)-1n,A=11400714785074694791n,B=14029467366897019727n,C=1609587929392839161n,D=9650029242287828579n,E=2870177450012600261n;
 const rot=(x,r)=>((x<<r)|(x>>(64n-r)))&M64,mul=(a,b)=>(a*b)&M64,rnd=(a,i)=>mul(rot((a+mul(i,B))&M64,31n),A),mrg=(h,v)=>(mul(h^rnd(0n,v),A)+D)&M64;
 export function xxh64(s){const u=new TextEncoder().encode(s),v=new DataView(u.buffer),n=u.length;let p=0,h;
