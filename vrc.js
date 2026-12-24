@@ -1,8 +1,8 @@
 // VRChat용: 맞춘 옷을 유니티 패키지로. 안에는 옷 파일과, 유니티에서 아바타에 입혀주는 스크립트가 들어간다.
 // 좌표는 모두 x를 뒤집은 왼손 좌표(유니티 방식)로 적는다.
 import * as T from 'three';
-import {human,twin,covered} from './fit.js?v=12.24-13';
-import {toned,isToned,bake} from './lil.js?v=12.24-13';
+import {human,twin,covered} from './fit.js?v=12.24-14';
+import {toned,isToned,bake} from './lil.js?v=12.24-14';
 const V=()=>new T.Vector3(),M4=()=>new T.Matrix4(),X=new T.Matrix4().makeScale(-1,1,1),flip=m=>M4().multiplyMatrices(X,m).multiply(X);
 const nm=o=>o.userData?.originalName||o.name||'bone',nk=o=>nm(o).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g,''),pause=()=>new Promise(r=>setTimeout(r,0));
 class Out{constructor(){this.p=[]}raw(u){this.p.push(u instanceof Uint8Array?u:new Uint8Array(u.buffer,u.byteOffset,u.byteLength));return this}i(...a){return this.raw(Int32Array.from(a))}f(...a){return this.raw(Float32Array.from(a))}s(t){const u=new TextEncoder().encode(t||'');return this.i(u.length).raw(u)}m(m){const e=m.elements;return this.f(e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14])}async done(){return new Uint8Array(await new Blob(this.p).arrayBuffer())}}
@@ -34,6 +34,7 @@ export async function fitFile({avatar,outfits,body=[],title,outfit,say}){
  const off=avatar.meshes.filter(m=>m.userData.auto&&m.userData.base!==false&&!m.visible);w.i(off.length);off.forEach(m=>w.s(nm(m)));
  const sh=[];for(const m of avatar.meshes)if(m.visible&&!m.userData.headish)for(const k in m.morphTargetDictionary||{}){const i=m.morphTargetDictionary[k],v=m.morphTargetInfluences[i]||0;if(Math.abs(v-(+(m.userData.pre||{})[i]||0))>.001)sh.push([nm(m),k,v*100])}w.i(sh.length);for(const[a,k,v]of sh)w.s(a).s(k).f(v);
  say('옷 속에 가려진 부분을 정리하는 중…');await pause();const worn=all.filter(([r])=>!r.loose).map(x=>x[1]),hid=body.length&&worn.length?covered(body,worn,.012,[avatar,...outfits]):new Map,cuts=[];
+ for(const[m,x]of avatar.tucked||[]){const a=hid.get(m);hid.set(m,a?x.map((q,i)=>q||a[i]):x)}
  for(const m of avatar.meshes){if(!m.isSkinnedMesh||!m.visible)continue;const a=hid.get(m),P=[],p=V(),po=m.geometry.attributes.position,seen=new Set;if(a)for(let i=0;i<po.count;i++)if(a[i]){p.fromBufferAttribute(po,i).applyMatrix4(m.bindMatrix);const k=p.x+','+p.y+','+p.z;if(seen.has(k))continue;seen.add(k);P.push(-p.x,p.y,p.z)}const foot=bent.length&&m.skeleton.bones.some(o=>bent.some(([q])=>q===o));if(P.length||foot)cuts.push([nm(m),P])}
  w.i(cuts.length);for(const[n,P]of cuts)w.s(n).i(P.length/3).raw(Float32Array.from(P));
  // ---- 재질: 원래 유니티 재질의 번호(guid)를 적고, 없을 때만 이미지를 넣는다

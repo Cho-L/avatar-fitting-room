@@ -1,7 +1,7 @@
 // 아바타 + 옷 + 악세서리를 VRM 0.x 파일 하나로. 뼈는 회전 없는 T자세로 다시 만들고, 옷 뼈는 아바타 뼈에 합친다.
 import * as T from 'three';
-import {human,twin,covered} from './fit.js?v=12.24-13';
-import {toned,isToned,bake} from './lil.js?v=12.24-13';
+import {human,twin,covered} from './fit.js?v=12.24-14';
+import {toned,isToned,bake} from './lil.js?v=12.24-14';
 const V=()=>new T.Vector3(),pause=()=>new Promise(r=>setTimeout(r,0)),nk=o=>(o.userData?.originalName||o.name||'').toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g,'');
 const HB=[['hips','Hips'],['head','Head'],['neck','Neck'],...['Left','Right'].flatMap(S=>{const s=S.toLowerCase();return[[s+'Shoulder',S+'Shoulder'],[s+'UpperArm',S+'UpperArm'],[s+'LowerArm',S+'LowerArm'],[s+'Hand',S+'Hand'],[s+'UpperLeg',S+'UpperLeg'],[s+'LowerLeg',S+'LowerLeg'],[s+'Foot',S+'Foot'],[s+'Toes',S+'Toes']]})];
 // 입 모양·눈 깜빡임·감정에 쓸 쉐이프키 이름 후보
@@ -54,6 +54,7 @@ export async function exportVRM({avatar,outfits,body=[],title,say,scale}){
  let ark=0;if(arkit(avatar.meshes.filter(m=>m.visible))>=20)for(const n of ARK){const want=[n.toLowerCase(),n.toLowerCase().replace(/left$/,'l').replace(/right$/,'r')],h=[];for(const[r,m]of all)if(r===avatar)for(const q in m.morphTargetDictionary||{})if(want.includes(q.toLowerCase().replace(/[_\s-]/g,''))){const i=m.morphTargetDictionary[q];h.push([m,i,q]);let K=keep.get(m);if(!K)keep.set(m,K=[]);if(!K.some(x=>x[0]===i))K.push([i,q])}if(h.length)ark++;if(!groups.some(g=>g.name.toLowerCase()===n.toLowerCase()))groups.push({name:n[0].toUpperCase()+n.slice(1),presetName:'unknown',h,ark:true})}
  // ---- 메쉬 굽기
  say('옷 속에 가려진 부분을 정리하는 중…');await pause();const hid=body.length&&outfits.length?covered(body,all.filter(([r])=>r!==avatar&&!r.loose).map(x=>x[1]),.012,rigs):new Map;let cut=0;
+ for(const[m,x]of avatar.tucked||[]){const a=hid.get(m);hid.set(m,a?x.map((q,i)=>q||a[i]):x)}
  const meshes=[],mn=[],where=new Map;let done=0,tris=0;
  for(const[r,m]of all){say(`VRM으로 만드는 중… ${Math.round(done++/all.length*90)}%`);await pause();const g=m.geometry,n=g.attributes.position.count,po=g.attributes.position,no=g.attributes.normal,uv=g.attributes.uv,K=keep.get(m)||[],inf=m.morphTargetInfluences||[],MA=g.morphAttributes.position||[],bake=MA.map((a,i)=>[a,inf[i]]).filter(x=>x[1]),I=g.attributes.skinIndex,W=g.attributes.skinWeight,sk=m.isSkinnedMesh,flip=!!(m.userData.mats||[]).find(x=>x?.map&&x.map.repeat.y<0)||!r.isG;
   const SK=sk?m.skeleton.bones.map((o,i)=>new T.Matrix4().multiplyMatrices(o.matrixWorld,m.skeleton.boneInverses[i]).multiply(m.bindMatrix).premultiply(m.bindMatrixInverse).premultiply(m.matrixWorld).elements):null,J=sk?m.skeleton.bones.map(chain):null;let rigid=sk?0:chain(m.parent);if(r.loose){const b=avatar.b[r.bone];rigid=b?chain(b):of.get(hip)}
