@@ -6,7 +6,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238c9f8a'/%3E%3Cpath d='M12 6h8l4 4-3 3v13H11V13l-3-3z' fill='%23fafbf9'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A 3D fitting room in Korean for VRChat-style avatars. Open an avatar file and outfit files you own (unitypackage, FBX, VRM, GLB, zip) and see the outfit on the avatar without Unity. Files stay in the browser, in a closet of thumbnails; pick the creator's size and colour, change pose, take photos and compare looks. Boneless accessories attach to head, face, neck, back, waist or hands. Auto-fits an outfit made for another body by retargeting bones and pushing cloth out of the body, and exports the dressed avatar as a VRM file. Studio, white, sunset, night, cherry blossom and snow backdrops with matching light, expressions, and framed photos with optional transparent background. Also called virtual try-on, avatar dress-up, outfit previewer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<script>/* 말 고르기: 고른 적이 없으면 브라우저 언어를 따른다 */window.LANG='ko';try{LANG=localStorage.getItem('fit-lang')||(/^ja/i.test(navigator.language)?'ja':'ko')}catch{}if(LANG==='ja')document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap"><script src="./ja.js?v=12.24-20"><\/script>')</script>
 <style>
+.lk{border:0;background:none;padding:6px 10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:root:lang(ja) body{font-family:'IBM Plex Sans JP',sans-serif;word-break:normal;word-break:auto-phrase;line-break:strict}
 :root{color-scheme:light dark;--stage:light-dark(#8c9f8a,#5e7060);--glow:light-dark(#a3b4a0,#71846f);--bg:light-dark(#fafbf9,#1a1f1b);--card:light-dark(#edf0eb,#272e28);--ink:light-dark(#1f2621,#edf1ec);--dim:light-dark(#5b665d,#a5b0a6);--pick:light-dark(#a62b45,#f2a3af);--warn:light-dark(#8a4a00,#f3c078)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -51,7 +54,7 @@ h1{position:absolute;left:20px;top:16px;font-size:18px;font-weight:600;color:var
 <div id="hello"><svg viewBox="0 0 200 330" aria-hidden="true"><ellipse cx="100" cy="312" rx="62" ry="9" fill="#1f2621" opacity=".2"/><path d="M100 205v98M100 262l-34 46M100 262l34 46" stroke="#1f2621" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M87 28c0-6 26-6 26 0l1 17c2 8 26 9 38 19 7 6 6 18 1 30-5 13-13 22-14 36-1 16 14 34 15 58 1 18-24 26-54 26s-55-8-54-26c1-24 16-42 15-58-1-14-9-23-14-36-5-12-6-24 1-30 12-10 36-11 38-19z" fill="#fafbf9"/><path d="M113 28l1 17c2 8 26 9 38 19 7 6 6 18 1 30-5 13-13 22-14 36-1 16 14 34 15 58 1 18-24 26-54 26 22-6 30-22 28-44-2-18-12-28-10-46 2-20 14-30 10-50-3-14-14-18-15-26z" fill="#d9dfd6"/><ellipse cx="100" cy="27" rx="13" ry="4.5" fill="#a62b45"/><path d="M100 46v166M61 130q39 11 78 0" stroke="#1f2621" stroke-width="1.2" stroke-dasharray="4 4" fill="none" opacity=".55"/><path d="M74 52c-8 40 0 60 2 80M126 52c8 40 0 60-2 80" stroke="#a62b45" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/></svg>
 <h2 id="h1t">내 아바타에 옷을 입혀보세요</h2><p id="h1p">가지고 있는 아바타와 옷 파일을 열면 유니티 없이 바로 볼 수 있어요.</p>
 <label class="go" id="hOpen">아바타 파일 열기<input type="file" id="fH" multiple></label><button id="hCloset" hidden>내 옷장 열기</button><button id="hTry" hidden>파일이 없다면 예시로 해보기</button>
-<small>BOOTH에서 받은 zip을 그대로 열 수 있어요. 파일은 업로드되지 않고 이 브라우저 안에만 저장돼요.</small><details id="hInfo"><summary>열 수 있는 파일과 저장 방법</summary><small>zip, unitypackage, FBX, VRM, GLB를 열 수 있어요.</small><small>멜리고를 쓴다면 .meligo로 바꾸기 전 원본을 열어주세요.</small><small>맞춘 옷은 방송용 VRM이나 VRChat용 유니티 파일로 저장할 수 있어요.</small></details><small>테스트 버전 · 만든 사람 Cho-L · <a href="https://docs.google.com/forms/d/e/1FAIpQLSfOm11YE8QFU8j-PdI1_pv9hIbgk3UMyMTkDlMrc0t14T3rlA/viewform" target="_blank" rel="noopener">의견 남기기</a></small><small>BOOTH, pixiv, VRChat과 관계없는 개인 제작 도구예요. 직접 샀거나 허락받은 파일만 쓰고, 개조와 변환이 되는지는 상품의 이용 규약을 확인해 주세요.</small></div>
+<small>BOOTH에서 받은 zip을 그대로 열 수 있어요. 파일은 업로드되지 않고 이 브라우저 안에만 저장돼요.</small><details id="hInfo"><summary>열 수 있는 파일과 저장 방법</summary><small>zip, unitypackage, FBX, VRM, GLB를 열 수 있어요.</small><small>멜리고를 쓴다면 .meligo로 바꾸기 전 원본을 열어주세요.</small><small>맞춘 옷은 방송용 VRM이나 VRChat용 유니티 파일로 저장할 수 있어요.</small></details><small><button type="button" id="lang" class="lk"></button></small><small>테스트 버전 · 만든 사람 Cho-L · <a href="https://docs.google.com/forms/d/e/1FAIpQLSfOm11YE8QFU8j-PdI1_pv9hIbgk3UMyMTkDlMrc0t14T3rlA/viewform" target="_blank" rel="noopener">의견 남기기</a></small><small>BOOTH, pixiv, VRChat과 관계없는 개인 제작 도구예요. 직접 샀거나 허락받은 파일만 쓰고, 개조와 변환이 되는지는 상품의 이용 규약을 확인해 주세요.</small></div>
 <button id="oops" hidden>오류 정보 보기</button><button id="fitIt" class="go" hidden>자동으로 맞추기</button><div id="done" hidden><button id="dPair" class="go">전후 비교 사진</button><button id="dSave">저장하기</button></div><button id="lastPic" hidden aria-label="방금 찍은 사진 보기"></button><div id="bar" hidden><button id="bPose" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.2"/><path d="M12 8v6.5M12 9.5l-5-3M12 9.5l5 2.5M12 14.5l-3.5 6M12 14.5l3.5 6"/></svg>포즈</button><button id="bView"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 8v5M8 10.5h5"/></svg><span>상반신</span></button><button id="bSet" aria-expanded="false" aria-label="보기 설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button id="shot"><svg viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>촬영</button></div>
 <div id="guide" hidden></div><div id="bar2" hidden></div><div id="bar3" hidden></div><div id="dot" hidden></div>
 <div class="pop" id="pPose" hidden></div>
@@ -108,41 +111,41 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/TGALoader.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/SkeletonUtils.js">
-<link rel="modulepreload" href="./reader.js?v=12.24-19">
-<link rel="modulepreload" href="./compact.js?v=12.24-19">
-<link rel="modulepreload" href="./fbx.js?v=12.24-19">
-<link rel="modulepreload" href="./unity.js?v=12.24-19">
-<link rel="modulepreload" href="./lil.js?v=12.24-19">
-<link rel="modulepreload" href="./spring.js?v=12.24-19">
-<link rel="modulepreload" href="./wardrobe.js?v=12.24-19">
-<link rel="modulepreload" href="./bg.js?v=12.24-19">
-<link rel="modulepreload" href="./photos.js?v=12.24-19">
-<link rel="modulepreload" href="./fit.js?v=12.24-19">
-<link rel="modulepreload" href="./vrm.js?v=12.24-19">
-<link rel="modulepreload" href="./vrm0.js?v=12.24-19">
-<link rel="modulepreload" href="./vrc.js?v=12.24-19">
-<link rel="modulepreload" href="./perf.js?v=12.24-19">
-<link rel="modulepreload" href="./brush.js?v=12.24-19">
+<link rel="modulepreload" href="./reader.js?v=12.24-20">
+<link rel="modulepreload" href="./compact.js?v=12.24-20">
+<link rel="modulepreload" href="./fbx.js?v=12.24-20">
+<link rel="modulepreload" href="./unity.js?v=12.24-20">
+<link rel="modulepreload" href="./lil.js?v=12.24-20">
+<link rel="modulepreload" href="./spring.js?v=12.24-20">
+<link rel="modulepreload" href="./wardrobe.js?v=12.24-20">
+<link rel="modulepreload" href="./bg.js?v=12.24-20">
+<link rel="modulepreload" href="./photos.js?v=12.24-20">
+<link rel="modulepreload" href="./fit.js?v=12.24-20">
+<link rel="modulepreload" href="./vrm.js?v=12.24-20">
+<link rel="modulepreload" href="./vrm0.js?v=12.24-20">
+<link rel="modulepreload" href="./vrc.js?v=12.24-20">
+<link rel="modulepreload" href="./perf.js?v=12.24-20">
+<link rel="modulepreload" href="./brush.js?v=12.24-20">
 <script>setTimeout(()=>{if(!window.fitReady){const p=document.getElementById("h1p");p.textContent="3D 기능을 불러오지 못했어요. 인터넷 연결이나 차단 프로그램을 확인하고 새로고침해 주세요.";p.setAttribute("role","alert")}},15000)</script>
-<script>globalThis.FBXW="./fbxw.js?v=12.24-19"</script>
+<script>globalThis.FBXW="./fbxw.js?v=12.24-20"</script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {readFbx} from './fbx.js?v=12.24-19';
+import {readFbx} from './fbx.js?v=12.24-20';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-19';
-import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-19';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-19';
-import {Springs,legCaps} from './spring.js?v=12.24-19';
-import * as Shelf from './wardrobe.js?v=12.24-19';
-import * as Album from './photos.js?v=12.24-19';
-import {SETS,stageSet} from './bg.js?v=12.24-19';
-import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.24-19';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.24-19';import {binds1} from './vrm0.js?v=12.24-19';
-import {fitFile,unityPackage} from './vrc.js?v=12.24-19';
-import {measure,judge,worst,RANK} from './perf.js?v=12.24-19';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-19';
-const VER='12.24-19';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-20';
+import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-20';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-20';
+import {Springs,legCaps} from './spring.js?v=12.24-20';
+import * as Shelf from './wardrobe.js?v=12.24-20';
+import * as Album from './photos.js?v=12.24-20';
+import {SETS,stageSet} from './bg.js?v=12.24-20';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.24-20';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.24-20';import {binds1} from './vrm0.js?v=12.24-20';
+import {fitFile,unityPackage} from './vrc.js?v=12.24-20';
+import {measure,judge,worst,RANK} from './perf.js?v=12.24-20';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-20';
+const VER='12.24-20';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -407,7 +410,7 @@ const redo=(c,quiet)=>busy(async()=>{const A=Shelf.get(c.av);if(c.av&&!A&&!quiet
 // ---------- 화면 ----------
 let uid=0,openAdj=new Set;
 const nice=n=>n.replace(/^[\d._\s-]+/,'').replace(/[_\s-]*(v|ver|version)?[._]*\d+([._]\d+)+.*$/i,'').replace(/^_*(costume|free)_+/i,'').replace(/_+/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/\s*(full)$/i,'').replace(/\s+/g,' ').trim()||n;
-const title=i=>i.label||nice(i.name);
+const title=i=>(window.tr||(t=>t))(i.label||nice(i.name));
 const row=(t,c)=>el('label',{className:'f'},el('span',{textContent:t}),c);
 const range=(t,min,max,val,fn)=>row(t,el('input',{type:'range',id:'r'+uid++,min,max,step:(max-min)/200,value:val,oninput(){const x=+this.value,go=()=>{fn(x);dirty=true};work?busy(go):go()}}));
 const pickOne=(opts,cur,fn)=>el('select',{id:'s'+uid++,onchange(){fn(this.value)}},...opts.map(([k,n])=>el('option',{value:k,textContent:n,selected:k===cur})));
@@ -456,7 +459,7 @@ const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.z
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={get blob(){return zip('avatar.vrm',this.data)},name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
 let vrc=null;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0)})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-19'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-20'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async()=>{try{await dl.save(site?{filename:vrc.name,data:new Blob([vrc.data])}:{filename:vrc.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',vrc.data)});say('저장했어요. 유니티 프로젝트에 넣어주세요.')}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
@@ -468,7 +471,7 @@ function perfBox(){const w=el('section',{className:'sec',id:'perf'},el('h2',{tex
   w.replaceChildren(w.firstChild,top,...(bad.length?[el('p',{className:'fit',textContent:'등급을 떨어뜨리는 것: '+bad.map(x=>x.name).join(', ')}),el('ul',{className:'steps'},...bad.slice(0,3).map(x=>el('li',{textContent:x.name+': '+TIP[x.k]})))]:[]),...(m>2?[el('p',{className:'fit',textContent:'휴대폰과 Quest에서는 기본 설정으로 안 보여요. 모바일용은 따로 줄여야 해요.'})]:[]),el('details',{className:'adj',open:openAdj.has('perf'),ontoggle(){this.open?openAdj.add('perf'):openAdj.delete('perf')}},el('summary',{textContent:'항목별로 보기'}),t,el('p',{className:'fit',textContent:'꺼둔 부위도 VRChat은 함께 세요. 파티클, 조명, 충돌 검사 등은 세지 않아서 실제 등급은 더 낮을 수 있어요. 정확한 등급은 유니티의 VRChat SDK 창에서 확인하세요.'})))
  })().catch(e=>{console.warn(e);w.remove()});return w}
 function vrcBox(){const w=el('div',{className:'vrc'},el('h3',{textContent:'VRChat용 (시험 중)'}),el('p',{className:'fit',textContent:'맞춘 옷을 유니티 파일로 만들어요. 유니티와 VRChat SDK가 있어야 하고, 업로드는 유니티에서 직접 해요.'}),el('div',{className:'row'},el('button',{textContent:'VRChat용 만들기',disabled:!outfits.length,onclick(){if(making)return;guard(f=>once(async()=>{if(f)await fitNow(f);say('VRChat용으로 만드는 중…',0);await held(makeVRC);panel();say('다 만들었어요.');if(dl)giveU()}))}}),vrc&&dl?el('button',{textContent:'다시 받기',onclick:giveU}):null));
- if(vrc){const S=vrc.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(vrc.data.length/1048576).toFixed(1)}MB, 옷 ${S.parts}부위, 흔들리는 부분 ${S.springs}곳`}),el('ol',{className:'steps'},...['VRChat 아바타 프로젝트에 원래 아바타와 옷 패키지를 넣고, 아바타를 씬에 올려요.','받은 파일을 더블클릭해 넣으면 피팅룸 창이 열려요. 안 열리면 위쪽 메뉴에서 피팅룸 > 옷 입히기를 눌러요.','아바타를 넣고 옷 입히기를 누르면 복사본에 옷이 입혀져요. 확인한 뒤 VRChat SDK로 올려요.','VRChat 표정 메뉴에서 옷을 켜고 끄고 싶으면 옷 입히기 전에 옷 켜고 끄기 메뉴 넣기를 체크해요. 시험 중인 기능이고, 원래 옷도 같이 올라가서 성능 등급이 떨어질 수 있어요.','옷마다 파일을 받아 유니티에 넣으면 피팅룸 창에서 여러 벌을 골라 한 아바타에 넣을 수 있어요. 최대 8벌이고, VRChat 표정 메뉴에서 한 벌씩 갈아입어요. 이것도 시험 중이에요.'].map(t=>el('li',{textContent:t}))))}return w}
+ if(vrc){const S=vrc.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(vrc.data.length/1048576).toFixed(1)}MB, 옷 ${S.parts}부위, 흔들리는 부분 ${S.springs}곳`}),el('ol',{className:'steps'},...['VRChat 아바타 프로젝트에 원래 아바타와 옷 패키지를 넣고, 아바타를 씬에 올려요.','받은 파일을 더블클릭해 넣으면 피팅룸 창이 열려요. 안 열리면 위쪽 메뉴에서 Tools > Avatar Fitting Room을 눌러요.','아바타를 넣고 옷 입히기를 누르면 복사본에 옷이 입혀져요. 확인한 뒤 VRChat SDK로 올려요.'].map(t=>el('li',{textContent:t}))),el('p',{className:'fit',textContent:'여러 벌을 한 번에 넣고 VRChat 메뉴에서 갈아입는 기능은 유료 유니티 도구로 준비하고 있어요.'}))}return w}
 // 안 맞춘 옷을 그대로 저장하기 전에 한 번 묻는다
 let making=false;const once=f=>{making=true;return busy(f).finally(()=>making=false)};/* 두 번 눌러도 파일은 하나만 */
 const guard=go=>{const r=needFit();if(!r)return go();$('ask').showModal();$('aFit').onclick=()=>{$('ask').close();go(r)};$('aGo').onclick=()=>{$('ask').close();go()};$('aNo').onclick=()=>$('ask').close()};
@@ -525,7 +528,7 @@ function grab(){const s0=shoot,c0=clear,b0=bust;shoot={w:960,h:1440};clear=false
 async function fitNow(r){if(r.fitted||!outfits.includes(r))return;let b=null;try{b=grab().toDataURL('image/jpeg',.92)}catch(e){console.warn(e)}await doFit(r);r.before=b;r.beforeKey=look();justFit=r;frame();panel();say('옷을 맞췄어요. 포즈를 바꿔가며 확인해보세요.')}
 const look=()=>JSON.stringify([pose,face,set.name]),solo=()=>outfits.filter(x=>!x.loose).length===1;
 async function pairPic(r){if(solo()&&(!r.before||r.beforeKey!==look())){say('맞추기 전 모습을 다시 찍는 중…',0);const c=cfg(r),it=r.item,on=k=>wear(it,{fresh:true,keep:true,cfg:k}),me=()=>outfits.find(x=>x.item===it);let b=null;off(r);try{await on({...c,auto:false,cut:false});b=grab().toDataURL('image/jpeg',.92)}finally{if(me())off(me());await on(c)}r=me();r.before=b;r.beforeKey=look();panel();say('')}
- const a=el('img',{src:r.before});await a.decode();const b=grab(),W=960,H=1440,c=el('canvas',{width:W*2+12,height:H}),q=c.getContext('2d');q.fillStyle='#fafbf9';q.fillRect(0,0,c.width,H);q.drawImage(a,0,0,W,H);q.drawImage(b,W+12,0);q.font='600 40px "IBM Plex Sans KR",sans-serif';q.textBaseline='middle';[['맞추기 전',0],['맞춘 뒤',W+12]].forEach(([t,x])=>{const w=q.measureText(t).width+56;q.fillStyle='#1f2621';q.beginPath();q.roundRect(x+36,36,w,76,38);q.fill();q.fillStyle='#fafbf9';q.fillText(t,x+64,76)});q.font='500 30px "IBM Plex Sans KR",sans-serif';q.textAlign='right';q.fillStyle='#1f2621';q.fillText('아바타 피팅룸',c.width-36,H-44);
+ const a=el('img',{src:r.before});await a.decode();const b=grab(),W=960,H=1440,c=el('canvas',{width:W*2+12,height:H}),q=c.getContext('2d');q.fillStyle='#fafbf9';q.fillRect(0,0,c.width,H);q.drawImage(a,0,0,W,H);q.drawImage(b,W+12,0);q.font='600 40px "IBM Plex Sans '+(LANG==='ja'?'JP':'KR')+'",sans-serif';q.textBaseline='middle';[[(window.tr||(t=>t))('맞추기 전'),0],[(window.tr||(t=>t))('맞춘 뒤'),W+12]].forEach(([t,x])=>{const w=q.measureText(t).width+56;q.fillStyle='#1f2621';q.beginPath();q.roundRect(x+36,36,w,76,38);q.fill();q.fillStyle='#fafbf9';q.fillText(t,x+64,76)});q.font='500 30px "IBM Plex Sans KR",sans-serif';q.textAlign='right';q.fillStyle='#1f2621';q.fillText('아바타 피팅룸',c.width-36,H-44);
  const p={id:Date.now(),src:c.toDataURL('image/jpeg',.92),th:small(c),png:false};photos.unshift(p);strip();const ok=await Album.put(p);show([p]);if(!ok)say('비교 사진을 저장하지 못했어요. 창을 닫으면 사라지니 내려받아 주세요.',15000)}
 $('dPair').onclick=()=>{const r=justFit;busy(()=>pairPic(outfits.includes(r)?r:outfits.at(-1)))};$('dSave').onclick=()=>$('export')?.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
 $('shot').onclick=e=>{e.stopPropagation();shut();shooting(true)};
@@ -566,6 +569,7 @@ let T0=0,last=0;R.setAnimationLoop(ms=>{const dt=Math.min(.05,(ms-last)/1000);la
 // 예시 (VRoid Studio 베타 샘플, CC0)
 $('hCloset').onclick=()=>{browse=true;panel()};if(site){$('hTry').onclick=()=>busy(async()=>{say('예시를 불러오는 중…',0);const get=async(u,n)=>{let r;try{r=await fetch(`./sample/${u}?v=${VER}`)}catch{}if(!r?.ok)throw Error('예시를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.');return new File([await r.blob()],n)},open=async(f,k)=>openOne([f],await readAll([f],tick),k);
  const[a,b,c]=await Promise.all([get('avatar.vrm','예시 아바타.vrm'),get('dress.glb','예시 앞치마 원피스.glb'),get('ribbon.glb','예시 리본 드레스.glb')]);await open(a,'avatar');await open(b,'outfit');await open(c,'outfit');say('다른 체형용 옷이라 몸이 비쳐요. 자동으로 맞추기를 눌러보세요.',8000)})}
+$('lang').textContent=LANG==='ja'?'한국어':'日本語';$('lang').lang=LANG==='ja'?'ko':'ja';$('lang').onclick=()=>{try{localStorage.setItem('fit-lang',LANG==='ja'?'ko':'ja')}catch{}location.reload()};
 let back=null;try{back=JSON.parse(localStorage.getItem('fit-last'))}catch{}
 const mark=x=>{try{x?localStorage.setItem('fit-open','1'):localStorage.removeItem('fit-open')}catch{}},goBack=()=>{$('hello').hidden=true;mark(true);redo(back,true).finally(()=>mark(false))};
 Shelf.init().then(()=>{panel();let stuck=false;try{stuck=localStorage.getItem('fit-open')==='1'}catch{}if(!back?.av||!Shelf.get(back.av))return;if(!stuck){const b=el('button',{id:'hBack',textContent:'지난번 코디 이어서 하기',onclick(){if(!Shelf.get(back.av)){b.remove();return say('지난번 아바타를 옷장에서 지워서 열 수 없어요.')}goBack()}});$('hCloset').before(b);return}mark(false);$('h1t').textContent='지난번에 여는 도중에 멈춘 것 같아요';$('h1p').replaceChildren('파일이 이 기기에 무거울 수 있어요. 컴퓨터에서 열거나 다른 아바타를 골라보세요. ',el('button',{className:'link',textContent:'지난번 코디 다시 열기',onclick:goBack}))});
