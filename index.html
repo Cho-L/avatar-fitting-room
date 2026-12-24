@@ -108,38 +108,41 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/TGALoader.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/SkeletonUtils.js">
-<link rel="modulepreload" href="./reader.js?v=12.24-17">
-<link rel="modulepreload" href="./unity.js?v=12.24-17">
-<link rel="modulepreload" href="./lil.js?v=12.24-17">
-<link rel="modulepreload" href="./spring.js?v=12.24-17">
-<link rel="modulepreload" href="./wardrobe.js?v=12.24-17">
-<link rel="modulepreload" href="./bg.js?v=12.24-17">
-<link rel="modulepreload" href="./photos.js?v=12.24-17">
-<link rel="modulepreload" href="./fit.js?v=12.24-17">
-<link rel="modulepreload" href="./vrm.js?v=12.24-17">
-<link rel="modulepreload" href="./vrm0.js?v=12.24-17">
-<link rel="modulepreload" href="./vrc.js?v=12.24-17">
-<link rel="modulepreload" href="./perf.js?v=12.24-17">
-<link rel="modulepreload" href="./brush.js?v=12.24-17">
+<link rel="modulepreload" href="./reader.js?v=12.24-18">
+<link rel="modulepreload" href="./compact.js?v=12.24-18">
+<link rel="modulepreload" href="./fbx.js?v=12.24-18">
+<link rel="modulepreload" href="./unity.js?v=12.24-18">
+<link rel="modulepreload" href="./lil.js?v=12.24-18">
+<link rel="modulepreload" href="./spring.js?v=12.24-18">
+<link rel="modulepreload" href="./wardrobe.js?v=12.24-18">
+<link rel="modulepreload" href="./bg.js?v=12.24-18">
+<link rel="modulepreload" href="./photos.js?v=12.24-18">
+<link rel="modulepreload" href="./fit.js?v=12.24-18">
+<link rel="modulepreload" href="./vrm.js?v=12.24-18">
+<link rel="modulepreload" href="./vrm0.js?v=12.24-18">
+<link rel="modulepreload" href="./vrc.js?v=12.24-18">
+<link rel="modulepreload" href="./perf.js?v=12.24-18">
+<link rel="modulepreload" href="./brush.js?v=12.24-18">
 <script>setTimeout(()=>{if(!window.fitReady){const p=document.getElementById("h1p");p.textContent="3D 기능을 불러오지 못했어요. 인터넷 연결이나 차단 프로그램을 확인하고 새로고침해 주세요.";p.setAttribute("role","alert")}},15000)</script>
+<script>globalThis.FBXW="./fbxw.js?v=12.24-18"</script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+import {readFbx} from './fbx.js?v=12.24-18';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-17';
-import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-17';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-17';
-import {Springs,legCaps} from './spring.js?v=12.24-17';
-import * as Shelf from './wardrobe.js?v=12.24-17';
-import * as Album from './photos.js?v=12.24-17';
-import {SETS,stageSet} from './bg.js?v=12.24-17';
-import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.24-17';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.24-17';import {binds1} from './vrm0.js?v=12.24-17';
-import {fitFile,unityPackage} from './vrc.js?v=12.24-17';
-import {measure,judge,worst,RANK} from './perf.js?v=12.24-17';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-17';
-const VER='12.24-17';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.24-18';
+import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.24-18';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.24-18';
+import {Springs,legCaps} from './spring.js?v=12.24-18';
+import * as Shelf from './wardrobe.js?v=12.24-18';
+import * as Album from './photos.js?v=12.24-18';
+import {SETS,stageSet} from './bg.js?v=12.24-18';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.24-18';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.24-18';import {binds1} from './vrm0.js?v=12.24-18';
+import {fitFile,unityPackage} from './vrc.js?v=12.24-18';
+import {measure,judge,worst,RANK} from './perf.js?v=12.24-18';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.24-18';
+const VER='12.24-18';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -221,7 +224,8 @@ async function loadModel(f,files,kind){
  const isG=ext(f.name)!=='fbx',im=files.filter(x=>IMG.test(ext(x.name))),want=[],blank='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',man=new T.LoadingManager();
  man.setURLModifier(u=>/^(blob|data):/.test(u)?u:blank+'#'+(want.push(base(decodeURIComponent(u)))-1));
  let buf=await new Blob([f.data]).arrayBuffer(),root;
- if(!isG){man.addHandler(/\.(tga|psd|tif|dds)$/i,{load:()=>new T.Texture(),setPath(){return this}});root=new FBXLoader(man).parse(buf,'');buf=null;/* 로더가 마지막에 읽은 파일의 원본 데이터를 계속 붙들고 있어서, 빈 파일을 읽혀 놓게 한다 */try{new FBXLoader(man).parse(EMPTY,'')}catch{}const done=new Set;for(const o of root.getObjectsByProperty('isMesh',true))if(!done.has(o.geometry)){done.add(o.geometry);compact(o.geometry);await new Promise(q=>setTimeout(q,0))}}else{const L=new GLTFLoader(man);L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return{name:'img'}});const G0=await L.parseAsync(buf,'');root=G0.scene;try{const j=G0.parser.json.extensions||{},H=j.VRM?.humanoid?.humanBones?.map(b=>[b.bone,b.node])||Object.entries(j.VRMC_vrm?.humanoid?.humanBones||{}).map(([k,b])=>[k,b.node]);if(H.length){const at=new Map;root.traverse(o=>{const n=G0.parser.associations.get(o)?.nodes;if(n!==undefined&&!at.has(n))at.set(n,o)});const h={};for(const[k,n]of H){const K=k[0].toUpperCase()+k.slice(1);if(/^(Hips|Head|(Left|Right)(UpperArm|LowerArm|Hand|UpperLeg|LowerLeg|Foot))$/.test(K)&&at.has(n))h[K]=at.get(n)}root.userData.human=h}readExpr(G0,root)}catch(e){console.warn(e)}}
+ if(!isG){man.addHandler(/\.(tga|psd|tif|dds)$/i,{load:()=>new T.Texture(),setPath(){return this}});const t0=Date.now(),big=f.data.size>2e7,tk=big&&setInterval(()=>say(`${kind==='avatar'?'아바타를 준비하는 중…':'옷을 준비하는 중…'} ${Math.round((Date.now()-t0)/1000)}초`,0),1000);try{root=await readFbx(buf,man)}finally{clearInterval(tk)}
+  /* 워커를 못 쓰는 곳에서는 여기서 바로 읽는다 */if(!root){if(!buf.byteLength)buf=await new Blob([f.data]).arrayBuffer();const{FBXLoader}=await import('three/addons/loaders/FBXLoader.js');root=new FBXLoader(man).parse(buf,'');/* 로더가 마지막에 읽은 파일의 원본 데이터를 계속 붙들고 있어서, 빈 파일을 읽혀 놓게 한다 */try{new FBXLoader(man).parse(EMPTY,'')}catch{}const done=new Set;for(const o of root.getObjectsByProperty('isMesh',true))if(!done.has(o.geometry)){done.add(o.geometry);compact(o.geometry);await new Promise(q=>setTimeout(q,0))}}buf=null}else{const L=new GLTFLoader(man);L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return{name:'img'}});const G0=await L.parseAsync(buf,'');root=G0.scene;try{const j=G0.parser.json.extensions||{},H=j.VRM?.humanoid?.humanBones?.map(b=>[b.bone,b.node])||Object.entries(j.VRMC_vrm?.humanoid?.humanBones||{}).map(([k,b])=>[k,b.node]);if(H.length){const at=new Map;root.traverse(o=>{const n=G0.parser.associations.get(o)?.nodes;if(n!==undefined&&!at.has(n))at.set(n,o)});const h={};for(const[k,n]of H){const K=k[0].toUpperCase()+k.slice(1);if(/^(Hips|Head|(Left|Right)(UpperArm|LowerArm|Hand|UpperLeg|LowerLeg|Foot))$/.test(K)&&at.has(n))h[K]=at.get(n)}root.userData.human=h}readExpr(G0,root)}catch(e){console.warn(e)}}
  const maps=[];root.traverse(o=>o.isMesh&&[o.material].flat().forEach(m=>m.map&&maps.push(m.map)));for(let i=0;i<60&&maps.some(m=>m.image&&!m.image.width);i++)await new Promise(r=>setTimeout(r,50));
  for(const t of new Set(maps)){const i=t.image,k=LIM()/Math.max(i?.width||0,i?.height||0);if(!i||!(k<1)||i.data)continue;const c=el('canvas',{width:Math.round(i.width*k),height:Math.round(i.height*k)}),q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(i,0,0,c.width,c.height);i.close?.();t.image=c;t.needsUpdate=true}
  const G={};files.forEach(x=>x.guid&&(G[x.guid]=x));const mats=files.filter(x=>ext(x.name)==='mat'),link={};for(const m of(f.meta||'').matchAll(/type: UnityEngine:Material[\s\S]*?name: (.*)\r?\n\s*second: \{[^}]*guid: ([0-9a-f]{32})/g))link[m[1].trim().replace(/^["']|["']$/g,'')]=m[2];
@@ -451,7 +455,7 @@ const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.z
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={get blob(){return zip('avatar.vrm',this.data)},name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
 let vrc=null;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0)})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-17'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.24-18'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async()=>{try{await dl.save(site?{filename:vrc.name,data:new Blob([vrc.data])}:{filename:vrc.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',vrc.data)});say('저장했어요. 유니티 프로젝트에 넣어주세요.')}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
