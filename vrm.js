@@ -1,7 +1,7 @@
 // 아바타 + 옷 + 악세서리를 VRM 0.x 파일 하나로. 뼈는 회전 없는 T자세로 다시 만들고, 옷 뼈는 아바타 뼈에 합친다.
 import * as T from 'three';
-import {human,twin,covered} from './fit.js?v=12.24-11';
-import {toned,isToned,bake} from './lil.js?v=12.24-11';
+import {human,twin,covered} from './fit.js?v=12.24-12';
+import {toned,isToned,bake} from './lil.js?v=12.24-12';
 const V=()=>new T.Vector3(),pause=()=>new Promise(r=>setTimeout(r,0)),nk=o=>(o.userData?.originalName||o.name||'').toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g,'');
 const HB=[['hips','Hips'],['head','Head'],['neck','Neck'],...['Left','Right'].flatMap(S=>{const s=S.toLowerCase();return[[s+'Shoulder',S+'Shoulder'],[s+'UpperArm',S+'UpperArm'],[s+'LowerArm',S+'LowerArm'],[s+'Hand',S+'Hand'],[s+'UpperLeg',S+'UpperLeg'],[s+'LowerLeg',S+'LowerLeg'],[s+'Foot',S+'Foot'],[s+'Toes',S+'Toes']]})];
 // 입 모양·눈 깜빡임·감정에 쓸 쉐이프키 이름 후보
