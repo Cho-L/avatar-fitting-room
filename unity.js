@@ -1,5 +1,5 @@
 // 유니티 프리팹·재질 읽기: 제작자가 정한 크기, 재질, 켜고 끈 부위, 쉐이프키를 그대로 가져온다.
-import {text,ext,size,base,stem} from './reader.js?v=12.24-18';
+import {text,ext,size,base,stem} from './reader.js?v=12.24-19';
 const M64=(1n<<64n)-1n,M63=(1n<<63n)-1n,A=11400714785074694791n,B=14029467366897019727n,C=1609587929392839161n,D=9650029242287828579n,E=2870177450012600261n;
 const rot=(x,r)=>((x<<r)|(x>>(64n-r)))&M64,mul=(a,b)=>(a*b)&M64,rnd=(a,i)=>mul(rot((a+mul(i,B))&M64,31n),A),mrg=(h,v)=>(mul(h^rnd(0n,v),A)+D)&M64;
 export function xxh64(s){const u=new TextEncoder().encode(s),v=new DataView(u.buffer),n=u.length;let p=0,h;
@@ -68,9 +68,9 @@ export function parseMat(f,G){const t=text(f.data),num=(k,d)=>{const m=t.match(n
  const sh=(t.match(/m_Shader: \{[^}]*guid: (\w+)/)||[])[1],q=+(t.match(/m_CustomRenderQueue: (-?\d+)/)||[])[1],lil=/_ShadowBorder:/.test(t),mode=num('_TransparentMode',0);
  let main=tex('_MainTex')||tex('_BaseMap');const alt=[tex('_OutlineTex'),tex('_BaseMap'),tex('_BaseColorMap')].find(x=>x&&x!=='missing');
  const see=mode===2||(q>=2455&&q<=3500),cut=!see&&(mode===1||q>=2450&&q<2455);
- return{name:base(f.name),main:main==='missing'?alt||null:main,color:col('_Color'),alpha:see?.02:cut?Math.max(.05,Math.min(.6,num('_Cutoff',.3))):0,see,lil,
+ return{name:base(f.name),main:main==='missing'?alt||null:main,color:col('_Color'),cull:lil?num('_Cull',2):0,alpha:see?.02:cut?Math.max(.05,Math.min(.6,num('_Cutoff',.3))):0,see,lil,
   shade:lil&&num('_UseShadow',0)?{c:col('_ShadowColor'),b:num('_ShadowBorder',.5),u:num('_ShadowBlur',.1),k:num('_ShadowStrength',1),c2:col('_Shadow2ndColor'),b2:num('_Shadow2ndBorder',.15),u2:num('_Shadow2ndBlur',.1)}:null,flat:lil&&!num('_UseShadow',0),
   cap:lil&&num('_UseMatCap',0)&&tex('_MatCapTex')!=='missing'&&tex('_MatCapTex')?{t:tex('_MatCapTex'),mask:tex('_MatCapBlendMask'),c:col('_MatCapColor')||[1,1,1,1],k:num('_MatCapBlend',1),mode:num('_MatCapBlendMode',1)}:null,
   rim:lil&&num('_UseRim',0)&&col('_RimColor')?{c:col('_RimColor'),b:num('_RimBorder',.5),u:num('_RimBlur',.65),p:num('_RimFresnelPower',3.5)}:null,
-  glow:lil&&num('_UseEmission',0)&&tex('_EmissionMap')&&tex('_EmissionMap')!=='missing'?{t:tex('_EmissionMap'),c:col('_EmissionColor')||[1,1,1,1]}:null,
+  glow:lil&&num('_UseEmission',0)&&tex('_EmissionMap')&&tex('_EmissionMap')!=='missing'?{t:tex('_EmissionMap'),c:col('_EmissionColor')||[1,1,1,1],mask:tex('_EmissionBlendMask'),/* 세기, 밝은 곳에서 꺼지는 정도, 원래 색을 곱하는 정도 */k:num('_EmissionBlend',1),dim:num('_EmissionFluorescence',0),main:num('_EmissionMainStrength',0)}:null,
   line:lil&&(LINE.has(sh)||num('_UseOutline',0))&&num('_OutlineWidth',0)>0?{w:num('_OutlineWidth',.08)*.01,c:col('_OutlineColor')||[.3,.3,.3,1]}:null}}

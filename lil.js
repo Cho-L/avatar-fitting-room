@@ -12,12 +12,12 @@ export const isToned=t=>!!t&&(t[0]!==0||t[1]!==1||t[2]!==1);
 // 캔버스의 그림에 색 보정을 굽는다
 export function bake(g,w,h,t){if(!isToned(t))return;const d=g.getImageData(0,0,w,h),p=d.data,L=new Float32Array(256),S=new Uint8Array(4097);for(let i=0;i<256;i++){const c=i/255;L[i]=c<=.04045?c/12.92:((c+.055)/1.055)**2.4}for(let i=0;i<=4096;i++){const c=i/4096;S[i]=Math.round(255*(c<=.0031308?c*12.92:1.055*c**(1/2.4)-.055))}let k=-1,a=0,b=0,c=0;for(let i=0;i<p.length;i+=4){const n=p[i]<<16|p[i+1]<<8|p[i+2];if(n!==k){k=n;const q=toned(L[p[i]],L[p[i+1]],L[p[i+2]],t);a=S[q[0]*4096+.5|0];b=S[q[1]*4096+.5|0];c=S[q[2]*4096+.5|0]}p[i]=a;p[i+1]=b;p[i+2]=c}g.putImageData(d,0,0)}
 export function lil(o={},pull={value:0}){const sh=o.shade||{c:[.86,.82,.88],b:.45,u:.12,k:o.flat?0:.8,c2:[.75,.71,.8],b2:.12,u2:.1};
- const m=new T.MeshToonMaterial({name:o.name||'',color:o.color?c3(o.color):0xffffff,side:T.DoubleSide,alphaTest:o.alpha||0,alphaToCoverage:!!o.alpha&&!o.see,transparent:!!o.see});if(o.see&&o.color)m.opacity=o.color[3];
+ const m=new T.MeshToonMaterial({name:o.name||'',color:o.color?c3(o.color):0xffffff,/* 제작자가 한쪽 면만 그리게 해 둔 재질은 그대로 따른다. 눈 앞을 막는 판처럼 뒷면은 안 보여야 하는 것이 있다 */side:o.cull===2?T.FrontSide:o.cull===1?T.BackSide:T.DoubleSide,alphaTest:o.alpha||0,alphaToCoverage:!!o.alpha&&!o.see,transparent:!!o.see});if(o.see&&o.color)m.opacity=o.color[3];
  const U={tone:{value:new T.Vector3(0,1,1)},uL:light,uT:tint.l,uS:tint.s,pull,sc:{value:c3(sh.c||[1,1,1]).multiply(new T.Color(.86,.74,.78))},sp:{value:v4([Math.max(sh.b,.46),Math.max(.01,sh.u),sh.k,0])},sc2:{value:c3(sh.c2||[1,1,1])},sp2:{value:v4([sh.b2,Math.max(.01,sh.u2),sh.k,0])},
-  mc:{value:white},mm:{value:white},mk:{value:v4(o.cap?[...c3(o.cap.c).toArray(),o.cap.c[3]*o.cap.k]:[0,0,0,0])},rc:{value:v4(o.rim?[...c3(o.rim.c).toArray(),o.rim.c[3]]:[0,0,0,0])},rp:{value:v4(o.rim?[o.rim.b,o.rim.u,o.rim.p,0]:[.5,.5,3,0])},em:{value:white},ec:{value:o.glow?c3(o.glow.c):new T.Color(0,0,0)}};
+  mc:{value:white},mm:{value:white},mk:{value:v4(o.cap?[...c3(o.cap.c).toArray(),o.cap.c[3]*o.cap.k]:[0,0,0,0])},rc:{value:v4(o.rim?[...c3(o.rim.c).toArray(),o.rim.c[3]]:[0,0,0,0])},rp:{value:v4(o.rim?[o.rim.b,o.rim.u,o.rim.p,0]:[.5,.5,3,0])},em:{value:white},gm:{value:white},gp:{value:new T.Vector3(...(o.glow?[(o.glow.k??1)*(o.glow.c[3]??1),o.glow.dim||0,o.glow.main||0]:[0,0,0]))},ec:{value:o.glow?c3(o.glow.c):new T.Color(0,0,0)}};
  const mode=o.cap?o.cap.mode:9,glow=!!o.glow;m.userData={U,img:o.main?.name||'',info:o};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='attribute float hid;varying float vH;uniform float pull;varying vec2 vU;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvU=vec2(uv.x,1.-uv.y);vH=hid;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 pz=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+pull,1.);gl_Position.z=pz.z/pz.w*gl_Position.w;');
-  s.fragmentShader=TONE+'varying float vH;uniform vec3 tone,uL,uT,uS,sc,sc2,ec;uniform vec4 sp,sp2,mk,rc,rp;uniform sampler2D mc,mm,em;varying vec2 vU;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader=TONE+'varying float vH;uniform vec3 tone,uL,uT,uS,sc,sc2,ec;uniform vec4 sp,sp2,mk,rc,rp;\n#ifdef GLOW\nuniform vec3 gp;uniform sampler2D em,gm;\n#endif\nuniform sampler2D mc,mm;varying vec2 vU;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
 if(vH>.99)discard;
 vec3 V=normalize(vViewPosition),alb=toned(diffuseColor.rgb,tone),cc=alb;float ln=dot(normal,uL)*.5+.5;
 cc=mix(cc,alb*sc,(1.-smoothstep(sp.x-sp.y*.5,sp.x+sp.y*.5,ln))*sp.z);cc=mix(cc,alb*sc2,(1.-smoothstep(sp2.x-sp2.y*.5,sp2.x+sp2.y*.5,ln))*sp2.z);
@@ -36,7 +36,7 @@ cc=mix(cc,cc*mt,ma);
 float rf=pow(1.-clamp(dot(normal,V),0.,1.),rp.z);cc+=rc.rgb*rc.a*smoothstep(rp.x-rp.y*.5,rp.x+rp.y*.5,rf)*(1.-cc);
 cc*=mix(uS,uT,smoothstep(sp.x-.2,sp.x+.2,ln));
 #ifdef GLOW
-cc+=texture2D(em,vU).rgb*ec*.6;
+vec4 ge=texture2D(em,vU),gk=texture2D(gm,vU);cc+=ge.rgb*gk.rgb*ec*.6*ge.a*gk.a*gp.x*mix(vec3(1.),clamp((1.-uT)*sqrt(uT),0.,1.),gp.y)*mix(vec3(1.),alb,gp.z);
 #endif
 outgoingLight=min(cc,vec3(1.));
 #include <opaque_fragment>`);s.fragmentShader='#define CAP '+mode+'\n'+(glow?'#define GLOW\n':'')+s.fragmentShader};
