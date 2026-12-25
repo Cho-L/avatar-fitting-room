@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238c9f8a'/%3E%3Cpath d='M12 6h8l4 4-3 3v13H11V13l-3-3z' fill='%23fafbf9'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A 3D fitting room in Korean for VRChat-style avatars. Open an avatar file and outfit files you own (unitypackage, FBX, VRM, GLB, zip) and see the outfit on the avatar without Unity. Files stay in the browser, in a closet of thumbnails; pick the creator's size and colour, change pose, take photos and compare looks. Boneless accessories attach to head, face, neck, back, waist or hands. Auto-fits an outfit made for another body by retargeting bones and pushing cloth out of the body, and exports the dressed avatar as a VRM file. Studio, white, sunset, night, cherry blossom and snow backdrops with matching light, expressions, and framed photos with optional transparent background. Also called virtual try-on, avatar dress-up, outfit previewer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
-<script>/* 말 고르기: 고른 적이 없으면 브라우저 언어를 따른다 */window.LANG='ko';try{LANG=localStorage.getItem('fit-lang')||(/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':'en')}catch{}if(LANG==='ja')document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap"><script src="./ja.js?v=12.25-2"><\/script>');else if(LANG==='en')document.write('<script src="./en.js?v=12.25-2"><\/script>')</script>
+<script>/* 말 고르기: 고른 적이 없으면 브라우저 언어를 따른다 */window.LANG='ko';try{LANG=localStorage.getItem('fit-lang')||(/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':'en')}catch{}if(LANG==='ja')document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap"><script src="./ja.js?v=12.25-3"><\/script>');else if(LANG==='en')document.write('<script src="./en.js?v=12.25-3"><\/script>')</script>
 <style>
 .lk{border:0;background:none;padding:6px 10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #lang{display:flex;justify-content:center;gap:4px 20px;flex-wrap:wrap}
@@ -52,7 +52,7 @@ h1{position:absolute;left:20px;top:16px;font-size:18px;font-weight:600;color:var
 #stage.day h1{color:#1f2621}#stage.night h1{color:#edf1ec}#pSet{width:296px}#pSet p{max-width:none}
 #bar2{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:32px;padding:6px 8px}#bar2 button{background:none;border-radius:24px;padding:0 11px;white-space:nowrap}#bar2 [aria-pressed=true]{background:var(--card);font-weight:600}#bar2 #snapIt{background:var(--ink);color:var(--bg);padding:0 18px}@container(max-width:345px){#bar2 button{padding:0 7px}#bar2 #snapIt{padding:0 12px}}
 .rank{font-size:16px;margin:0 0 8px}.rk{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}.r0,.r1{background:#d5e6d2;color:#1f4a22}.r2{background:#f3e6b8;color:#574300}.r3{background:#f6d3b0;color:#6a3300}.r4{background:#f0c2c7;color:#7a1626}.perf{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.perf th{font-weight:500;color:var(--dim);text-align:left}.perf td,.perf th{padding:6px 6px 6px 0;border-bottom:1px solid var(--card)}.vrc{margin-top:22px}.vrc h3{font-size:15px;margin:0 0 6px}.steps{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6}.steps li{margin-bottom:6px}.btn{display:inline-flex;justify-self:start;align-self:start;width:max-content;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none}#oops{position:absolute;z-index:6;right:12px;top:12px;font-size:14px;min-height:40px}#hello #hTry,#hCloset{background:none;text-decoration:underline;text-underline-offset:3px;min-height:44px}#fitIt{position:absolute;z-index:3;left:50%;bottom:84px;transform:translateX(-50%);white-space:nowrap;border-radius:24px}#lastPic{position:absolute;z-index:3;right:12px;bottom:88px;padding:3px;width:62px;background:var(--bg)}#lastPic img{width:100%;display:block;border-radius:6px}#rep{width:min(720px,100%);height:100%;font:13px/1.6 ui-monospace,monospace;background:var(--card);color:var(--ink);border:0;border-radius:8px;padding:14px;resize:none}#pPose{display:flex;flex-wrap:wrap;width:min(400px,calc(100% - 16px))}#pPose[hidden]{display:none}#pPose>b{flex:0 0 100%;padding:4px 10px 0}#pPose button{padding:0 13px;min-height:40px}#pPose hr{display:none}#pPose #faces{display:flex;flex-wrap:wrap;gap:4px}#hello small a{color:inherit}
-#bar3{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:grid;gap:2px;background:var(--bg);border-radius:20px;padding:8px;width:max-content;max-width:calc(100% - 16px)}#bar3>div{display:flex;align-items:center;justify-content:center;gap:2px}.sz{width:min(300px,70vw);display:flex!important;align-items:center;gap:12px;white-space:nowrap}.sz input{flex:1}#bar3 button{background:none;border-radius:14px;padding:0 12px;white-space:nowrap}#bar3 [aria-pressed=true]{background:var(--card);font-weight:600}#bar3 .go{background:var(--ink);color:var(--bg)}#bar3 label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);padding:0 8px}#bar3 input{width:92px;height:44px;accent-color:var(--ink)}#dot{position:absolute;z-index:2;pointer-events:none;border:2px solid #fafbf9;border-radius:50%;box-shadow:0 0 0 1px rgb(20 26 21/.6);transform:translate(-50%,-50%)}
+#bar3{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:grid;gap:2px;background:var(--bg);border-radius:20px;padding:8px;width:max-content;max-width:calc(100% - 16px)}#bar3>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px}.sz{width:min(300px,70vw);display:flex!important;align-items:center;gap:12px;white-space:nowrap}.sz input{flex:1}#bar3 button{background:none;border-radius:14px;padding:0 12px;white-space:nowrap}#bar3 [aria-pressed=true]{background:var(--card);font-weight:600}#bar3 .go{background:var(--ink);color:var(--bg)}#bar3 label{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);padding:0 8px}#bar3 input{width:92px;height:44px;accent-color:var(--ink)}#dot{position:absolute;z-index:2;pointer-events:none;border:2px solid #fafbf9;border-radius:50%;box-shadow:0 0 0 1px rgb(20 26 21/.6);transform:translate(-50%,-50%)}
 #guide{position:absolute;z-index:2;pointer-events:none;box-shadow:0 0 0 2000px rgb(20 26 21/.38);outline:2px solid #fafbf9}#guide.clear{background:repeating-conic-gradient(#fff 0 25%,#dfe3dd 0 50%) 0 0/20px 20px;z-index:0}#stage canvas{z-index:1}.pop button[aria-pressed=true]{background:var(--card);font-weight:600}
 #stage:has(#fitIt:not([hidden])) #msg,#stage:has(#done:not([hidden])) #msg{bottom:142px}body.edit #msg{bottom:auto!important;top:14px}#done{position:absolute;z-index:3;left:50%;bottom:84px;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}#done button{border-radius:24px}#ask{border:0;border-radius:14px;padding:22px;max-width:340px;background:var(--bg);color:var(--ink)}#ask::backdrop{background:rgba(31,38,33,.45)}#ask p{margin:0 0 16px}#msg{white-space:pre-line;position:absolute;z-index:5;left:50%;bottom:84px;transform:translateX(-50%);background:#1f2621;color:#fafbf9;padding:9px 16px;border-radius:8px;width:max-content;max-width:calc(100% - 40px);text-align:center}
 </style>
@@ -117,41 +117,41 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/TGALoader.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/SkeletonUtils.js">
-<link rel="modulepreload" href="./reader.js?v=12.25-2">
-<link rel="modulepreload" href="./compact.js?v=12.25-2">
-<link rel="modulepreload" href="./fbx.js?v=12.25-2">
-<link rel="modulepreload" href="./unity.js?v=12.25-2">
-<link rel="modulepreload" href="./lil.js?v=12.25-2">
-<link rel="modulepreload" href="./spring.js?v=12.25-2">
-<link rel="modulepreload" href="./wardrobe.js?v=12.25-2">
-<link rel="modulepreload" href="./bg.js?v=12.25-2">
-<link rel="modulepreload" href="./photos.js?v=12.25-2">
-<link rel="modulepreload" href="./fit.js?v=12.25-2">
-<link rel="modulepreload" href="./vrm.js?v=12.25-2">
-<link rel="modulepreload" href="./vrm0.js?v=12.25-2">
-<link rel="modulepreload" href="./vrc.js?v=12.25-2">
-<link rel="modulepreload" href="./perf.js?v=12.25-2">
-<link rel="modulepreload" href="./brush.js?v=12.25-2">
+<link rel="modulepreload" href="./reader.js?v=12.25-3">
+<link rel="modulepreload" href="./compact.js?v=12.25-3">
+<link rel="modulepreload" href="./fbx.js?v=12.25-3">
+<link rel="modulepreload" href="./unity.js?v=12.25-3">
+<link rel="modulepreload" href="./lil.js?v=12.25-3">
+<link rel="modulepreload" href="./spring.js?v=12.25-3">
+<link rel="modulepreload" href="./wardrobe.js?v=12.25-3">
+<link rel="modulepreload" href="./bg.js?v=12.25-3">
+<link rel="modulepreload" href="./photos.js?v=12.25-3">
+<link rel="modulepreload" href="./fit.js?v=12.25-3">
+<link rel="modulepreload" href="./vrm.js?v=12.25-3">
+<link rel="modulepreload" href="./vrm0.js?v=12.25-3">
+<link rel="modulepreload" href="./vrc.js?v=12.25-3">
+<link rel="modulepreload" href="./perf.js?v=12.25-3">
+<link rel="modulepreload" href="./brush.js?v=12.25-3">
 <script>setTimeout(()=>{if(!window.fitReady){const p=document.getElementById("h1p");p.textContent="3D 기능을 불러오지 못했어요. 인터넷 연결이나 차단 프로그램을 확인하고 새로고침해 주세요.";p.setAttribute("role","alert")}},15000)</script>
-<script>globalThis.FBXW="./fbxw.js?v=12.25-2"</script>
+<script>globalThis.FBXW="./fbxw.js?v=12.25-3"</script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {readFbx} from './fbx.js?v=12.25-2';
+import {readFbx} from './fbx.js?v=12.25-3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.25-2';
-import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.25-2';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.25-2';
-import {Springs,legCaps} from './spring.js?v=12.25-2';
-import * as Shelf from './wardrobe.js?v=12.25-2';
-import * as Album from './photos.js?v=12.25-2';
-import {SETS,stageSet} from './bg.js?v=12.25-2';
-import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.25-2';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.25-2';import {binds1} from './vrm0.js?v=12.25-2';
-import {fitFile,unityPackage} from './vrc.js?v=12.25-2';
-import {measure,judge,worst,RANK} from './perf.js?v=12.25-2';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.25-2';
-const VER='12.25-2';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.25-3';
+import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.25-3';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.25-3';
+import {Springs,legCaps} from './spring.js?v=12.25-3';
+import * as Shelf from './wardrobe.js?v=12.25-3';
+import * as Album from './photos.js?v=12.25-3';
+import {SETS,stageSet} from './bg.js?v=12.25-3';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.25-3';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.25-3';import {binds1} from './vrm0.js?v=12.25-3';
+import {fitFile,unityPackage} from './vrc.js?v=12.25-3';
+import {measure,judge,worst,RANK} from './perf.js?v=12.25-3';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.25-3';
+const VER='12.25-3';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -169,12 +169,14 @@ const stand=new T.Group();scene.add(stand);
 const ground=new T.Mesh(new T.PlaneGeometry(6,6),new T.ShadowMaterial({color:0x1f2621,opacity:.2}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.visible=false;scene.add(ground);
 const blob=(()=>{const c=el('canvas',{width:128,height:128}),g=c.getContext('2d'),G=g.createRadialGradient(64,64,4,64,64,64);G.addColorStop(0,'rgba(31,38,33,.5)');G.addColorStop(.45,'rgba(31,38,33,.22)');G.addColorStop(1,'rgba(31,38,33,0)');g.fillStyle=G;g.fillRect(0,0,128,128);const m=new T.Mesh(new T.PlaneGeometry(.95,.62),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(0,.002,.01);m.visible=false;scene.add(m);return m})();
 const set=stageSet(scene,sun);let bust=false,shoot=null;const h_top=()=>Math.max(1.3,Math.min(2.3,lift()));
+// 만세처럼 손이 머리보다 높으면 손끝까지 화면에 담는다
+const reach=()=>{let y=0;if(avatar)for(const k of['LeftHand','RightHand']){const o=avatar.b[k];if(!o)continue;o.updateWorldMatrix(true,true);let t=o.matrixWorld.elements[13];o.traverse(c=>{t=Math.max(t,c.matrixWorld.elements[13])});y=Math.max(y,t+.03)}return Math.min(2.8,y)};
 // 촬영 틀: 화면에서 사진에 담기는 영역
 function guide(){const s=$('stage'),W=s.clientWidth,H=s.clientHeight,a=shoot.w/shoot.h,mw=W-32,mh=H-132,w=Math.min(mw,mh*a),h=w/a;return{w,h,x:(W-w)/2,y:50+(mh-h)/2,W,H}}
 function frame(){const s=$('stage'),H=s.clientHeight||1,tan=Math.tan(FOV/2*Math.PI/180),a=cam.aspect;let h,y;
  if(bust&&avatar){const f=(avatar.b.Head?avatar.off.y+avatar.rp.Head.y*avatar.k:1.2)+.07+(lift(),stand.position.y);h=Math.max(.78,.66/a);y=f-.1*h-.03}
- else{const top=Math.max(1.3,Math.min(2.2,lift()));const lo=92,hi=56;h=Math.max(top*H/Math.max(80,H-lo-hi),1/a);y=h/2-lo*h/H;if(h>top*H/Math.max(80,H-lo-hi))y=top/2-(lo-hi)/2*h/H}
- if(shoot){const g=guide(),bt=bust&&avatar,top=bt?.78:h_top()*1.1,c=bt?y+.03:h_top()/2;h=Math.max(top*H/g.h,(bt?.6:.8)*H/g.w);y=c-(H/2-g.y-g.h/2)/H*h;Object.assign($('guide').style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'})}
+ else{const top=Math.max(1.3,Math.min(2.2,lift()),reach());const lo=92,hi=56;h=Math.max(top*H/Math.max(80,H-lo-hi),1/a);y=h/2-lo*h/H;if(h>top*H/Math.max(80,H-lo-hi))y=top/2-(lo-hi)/2*h/H}
+ if(shoot){const g=guide(),bt=bust&&avatar,T1=Math.max(h_top(),reach()),top=bt?.78:T1*1.1,c=bt?y+.03:T1/2;h=Math.max(top*H/g.h,(bt?.6:.8)*H/g.w);y=c-(H/2-g.y-g.h/2)/H*h;Object.assign($('guide').style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'})}
  const d=h/2/tan;ctl.target.set(0,y,0);cam.position.set(d*.2,y+d*.06,d*.978);ctl.update();dirty=moved=true}
 const ro=new ResizeObserver(()=>{const s=$('stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;R.setSize(w,h);vh.value=h;cam.aspect=w/h;cam.updateProjectionMatrix();frame()});
 
@@ -465,7 +467,7 @@ const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.z
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={get blob(){return zip('avatar.vrm',this.data)},name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
 let vrc=null;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0)})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.25-2'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.25-3'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async()=>{try{await dl.save(site?{filename:vrc.name,data:new Blob([vrc.data])}:{filename:vrc.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',vrc.data)});say('저장했어요. 유니티 프로젝트에 넣어주세요.')}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
@@ -519,7 +521,7 @@ function strip(){$('pics').hidden=!photos.length;$('cmp').hidden=photos.length<2
 $('cmp').onclick=()=>{cmp=cmp?null:[];strip()};
 const css=n=>{const i=el('i');i.style.color=`var(${n})`;document.body.append(i);const c=getComputedStyle(i).color;i.remove();return c};
 const RATIO={'3:4':[1536,2048],'1:1':[2048,2048],'16:9':[2048,1152]};let ratio='3:4',clear=false,shotNow=null;
-function shooting(on){const r=RATIO[ratio];shoot=on?{w:r[0]*(innerWidth<700?.75:1),h:r[1]*(innerWidth<700?.75:1)}:null;$('bar2').hidden=$('guide').hidden=!on;$('bar').hidden=on||!worn().length;$('fitIt').hidden=on||!needFit();if(on)$('done').hidden=true;if(on)$('lastPic').hidden=true;else if(shotNow){const p=shotNow;shotNow=null;$('lastPic').replaceChildren(el('img',{src:p.th,alt:''}));$('lastPic').onclick=()=>{$('lastPic').hidden=true;show([p])};$('lastPic').hidden=false;setTimeout(()=>$('lastPic').hidden=true,9000)}$('guide').classList.toggle('clear',clear);if(on)$('bar2').replaceChildren(...Object.keys(RATIO).map(k=>press(el('button',{textContent:k,onclick(){ratio=k;shooting(true)}}),k===ratio)),press(el('button',{textContent:'투명',title:'배경 없이 찍기',onclick(){clear=!clear;shooting(true)}}),clear),el('button',{id:'snapIt',textContent:'찍기',onclick(){busy(take)}}),el('button',{textContent:'닫기',onclick(){shooting(false)}}));backdrop();frame()}
+function shooting(on){const r=RATIO[ratio];shoot=on?{w:r[0]*(innerWidth<700?.75:1),h:r[1]*(innerWidth<700?.75:1)}:null;$('bar2').hidden=$('guide').hidden=!on;$('bar').hidden=on||!worn().length;$('fitIt').hidden=on||!needFit();$('done').hidden=on||!justFit||!outfits.includes(justFit)||needFit()||!!edit;if(on)$('lastPic').hidden=true;else if(shotNow){const p=shotNow;shotNow=null;$('lastPic').replaceChildren(el('img',{src:p.th,alt:''}));$('lastPic').onclick=()=>{$('lastPic').hidden=true;show([p])};$('lastPic').hidden=false;setTimeout(()=>$('lastPic').hidden=true,9000)}$('guide').classList.toggle('clear',clear);if(on)$('bar2').replaceChildren(...Object.keys(RATIO).map(k=>press(el('button',{textContent:k,onclick(){ratio=k;shooting(true)}}),k===ratio)),press(el('button',{textContent:'투명',title:'배경 없이 찍기',onclick(){clear=!clear;shooting(true)}}),clear),el('button',{id:'snapIt',textContent:'찍기',onclick(){busy(take)}}),el('button',{textContent:'닫기',onclick(){shooting(false)}}));backdrop();frame()}
 // 투명 촬영일 때는 배경과 그림자를 뺀다
 function backdrop(){const c=shoot&&clear;set.light(!c);set.G.visible=!!SETS[set.name].p&&!c;floor();if(c)blob.visible=ground.visible=false;$('stage').classList.toggle('night',!!SETS[set.name].dark&&!c);$('stage').classList.toggle('day',!!SETS[set.name].p&&!SETS[set.name].dark&&!c);dirty=true}
 function render(){const g=guide(),{w,h}=shoot,pr=R.getPixelRatio(),z=R.getSize(new T.Vector2()),old=vh.value;const bg=el('canvas',{width:w,height:h}),q=bg.getContext('2d');
@@ -534,7 +536,7 @@ function grab(){const s0=shoot,c0=clear,b0=bust;shoot={w:960,h:1440};clear=false
 async function fitNow(r){if(r.fitted||!outfits.includes(r))return;let b=null;try{b=grab().toDataURL('image/jpeg',.92)}catch(e){console.warn(e)}await doFit(r);r.before=b;r.beforeKey=look();justFit=r;frame();panel();say('옷을 맞췄어요. 포즈를 바꿔가며 확인해보세요.')}
 const look=()=>JSON.stringify([pose,face,set.name]),solo=()=>outfits.filter(x=>!x.loose).length===1;
 async function pairPic(r){if(solo()&&(!r.before||r.beforeKey!==look())){say('맞추기 전 모습을 다시 찍는 중…',0);const c=cfg(r),it=r.item,on=k=>wear(it,{fresh:true,keep:true,cfg:k}),me=()=>outfits.find(x=>x.item===it);let b=null;off(r);try{await on({...c,auto:false,cut:false});b=grab().toDataURL('image/jpeg',.92)}finally{if(me())off(me());await on(c)}r=me();r.before=b;r.beforeKey=look();panel();say('')}
- const a=el('img',{src:r.before});await a.decode();const b=grab(),W=960,H=1440,c=el('canvas',{width:W*2+12,height:H}),q=c.getContext('2d');q.fillStyle='#fafbf9';q.fillRect(0,0,c.width,H);q.drawImage(a,0,0,W,H);q.drawImage(b,W+12,0);q.font='600 40px "IBM Plex Sans '+(LANG==='ja'?'JP':'KR')+'",sans-serif';q.textBaseline='middle';[[(window.tr||(t=>t))('맞추기 전'),0],[(window.tr||(t=>t))('맞춘 뒤'),W+12]].forEach(([t,x])=>{const w=q.measureText(t).width+56;q.fillStyle='#1f2621';q.beginPath();q.roundRect(x+36,36,w,76,38);q.fill();q.fillStyle='#fafbf9';q.fillText(t,x+64,76)});q.font='500 30px "IBM Plex Sans KR",sans-serif';q.textAlign='right';q.fillStyle='#1f2621';q.fillText('아바타 피팅룸',c.width-36,H-44);
+ const a=el('img',{src:r.before});await a.decode();const b=grab(),W=960,H=1440,c=el('canvas',{width:W*2+12,height:H}),q=c.getContext('2d');q.fillStyle='#fafbf9';q.fillRect(0,0,c.width,H);q.drawImage(a,0,0,W,H);q.drawImage(b,W+12,0);q.font='600 40px "IBM Plex Sans '+(LANG==='ja'?'JP':'KR')+'",sans-serif';q.textBaseline='middle';[[(window.tr||(t=>t))('맞추기 전'),0],[(window.tr||(t=>t))('맞춘 뒤'),W+12]].forEach(([t,x])=>{const w=q.measureText(t).width+56;q.fillStyle='#1f2621';q.beginPath();q.roundRect(x+36,36,w,76,38);q.fill();q.fillStyle='#fafbf9';q.fillText(t,x+64,76)});q.font='500 30px "IBM Plex Sans '+(LANG==='ja'?'JP':'KR')+'",sans-serif';q.textAlign='right';q.fillStyle='#1f2621';q.fillText((window.tr||(t=>t))('아바타 피팅룸'),c.width-36,H-44);
  const p={id:Date.now(),src:c.toDataURL('image/jpeg',.92),th:small(c),png:false};photos.unshift(p);strip();const ok=await Album.put(p);show([p]);if(!ok)say('비교 사진을 저장하지 못했어요. 창을 닫으면 사라지니 내려받아 주세요.',15000)}
 $('dPair').onclick=()=>{const r=justFit;busy(()=>pairPic(outfits.includes(r)?r:outfits.at(-1)))};$('dSave').onclick=()=>$('export')?.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
 $('shot').onclick=e=>{e.stopPropagation();shut();shooting(true)};
@@ -550,7 +552,7 @@ Album.init().then(async L=>{let o=[];try{o=JSON.parse(localStorage.getItem('fit-
 const pops=[['bPose','pPose'],['bSet','pSet']],shut=()=>pops.forEach(([b,p])=>{if($(p).contains(document.activeElement))$(b).focus();$(p).hidden=true;$(b).setAttribute('aria-expanded',false)});
 for(const[b,p]of pops)$(b).onclick=e=>{e.stopPropagation();const o=$(p).hidden;shut();$(p).hidden=!o;$(b).setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!e.target.closest('.pop'))shut()});addEventListener('keydown',e=>{if(edit&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.code==='KeyZ'||/^z$/i.test(e.key))){e.preventDefault();if(edit.b.undo()){dirty=true;bar3()}}if(e.key==='Escape'){shut();if(shoot&&$('big').hidden)shooting(false);$('big').hidden=$('repBox').hidden=true}});addEventListener('beforeunload',e=>{if(edit?.b.undoL.length)e.preventDefault()});
-const setP=k=>{shut();busy(()=>{pose=k;poseAll();faces()})},pickF=k=>{shut();busy(()=>{setFace(k);faces()})};
+const setP=k=>{shut();busy(()=>{const a=reach();pose=k;poseAll();faces();const m=h_top(),b=reach();if(Math.max(a,m)!==Math.max(b,m))frame()})},pickF=k=>{shut();busy(()=>{setFace(k);faces()})};
 function faces(){const F=Object.keys(FACE).filter(n=>avatar&&faceKeys(n)[0].length);$('pPose').replaceChildren(el('b',{textContent:'포즈'}),...Object.keys(P).map(k=>press(el('button',{textContent:k,onclick(){setP(k)}}),k===pose)),...(F.length?[el('hr'),el('b',{textContent:'표정'}),el('div',{id:'faces'},...['',...F].map(k=>press(el('button',{textContent:k||'기본',onclick(){pickF(k)}}),k===face)))]:[]))}faces();
 const setBg=k=>{set.set(k);const s=SETS[set.name];blob.material.color.set(s.p?s.dark?'#303038':'#8a8078':'#ffffff');ground.material.opacity=set.name==='night'?.35:.2;$('bgn').textContent='배경: '+s.n;$('bgp').hidden=s.l==='#ffffff';$('bgs').replaceChildren(...Object.entries(SETS).map(([n,q])=>{const d=el('i');d.style.background=q.sw;return press(el('button',{title:q.n,ariaLabel:'배경 '+q.n,onclick(e){e.stopPropagation();setBg(n)}},d),n===set.name)}));backdrop();try{localStorage.setItem('fit-bg',set.name)}catch{}};
 $('ui').addEventListener('change',()=>setTimeout(remember,0));
