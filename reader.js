@@ -51,4 +51,4 @@ export async function texture(x,srgb=true,max=2048){let im;const e=ext(x.name),b
  else if(e==='tga'){const r=new TGALoader().parse(await b.arrayBuffer());im=new ImageData(new Uint8ClampedArray(r.data),r.width,r.height)}
  else{const o={premultiplyAlpha:'none',colorSpaceConversion:'none'};im=await createImageBitmap(b,o);const k=max/Math.max(im.width,im.height);if(k<1){const s=await createImageBitmap(im,{...o,resizeWidth:Math.round(im.width*k),resizeHeight:Math.round(im.height*k),resizeQuality:'medium'});im.close();im=s}}
  const t=new T.Texture(im);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;t.name=x.name;t.needsUpdate=true;return t}
-export {compact} from './compact.js?v=12.25-1';
+export {compact} from './compact.js?v=12.25-2';

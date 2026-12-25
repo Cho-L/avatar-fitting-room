@@ -2,7 +2,7 @@
 globalThis.window??={innerWidth:1000,innerHeight:1000};
 import * as T from './vendor/three/build/three.module.js';
 import {FBXLoader} from './vendor/three/examples/jsm/loaders/FBXLoader.js';
-import {compact} from './compact.js?v=12.25-1';
+import {compact} from './compact.js?v=12.25-2';
 const EMPTY=new TextEncoder().encode('; FBXVersion: 7400\nObjects:  {\n}\n').buffer;
 const plain=u=>Object.fromEntries(Object.entries(u).filter(([,v])=>['string','number','boolean'].includes(typeof v)));
 function pack(root){const geos=[],gi=new Map,mats=[],mi=new Map,texs=[],ti=new Map,nodes=[],ni=new Map,skels=[],si=new Map,move=new Set;
