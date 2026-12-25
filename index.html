@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238c9f8a'/%3E%3Cpath d='M12 6h8l4 4-3 3v13H11V13l-3-3z' fill='%23fafbf9'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A 3D fitting room in Korean for VRChat-style avatars. Open an avatar file and outfit files you own (unitypackage, FBX, VRM, GLB, zip) and see the outfit on the avatar without Unity. Files stay in the browser, in a closet of thumbnails; pick the creator's size and colour, change pose, take photos and compare looks. Boneless accessories attach to head, face, neck, back, waist or hands. Auto-fits an outfit made for another body by retargeting bones and pushing cloth out of the body, and exports the dressed avatar as a VRM file. Studio, white, sunset, night, cherry blossom and snow backdrops with matching light, expressions, and framed photos with optional transparent background. Also called virtual try-on, avatar dress-up, outfit previewer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
-<script>/* 말 고르기: 고른 적이 없으면 브라우저 언어를 따른다 */window.LANG='ko';try{LANG=localStorage.getItem('fit-lang')||(/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':'en')}catch{}if(LANG==='ja')document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap"><script src="./ja.js?v=12.25-3"><\/script>');else if(LANG==='en')document.write('<script src="./en.js?v=12.25-3"><\/script>')</script>
+<script>/* 말 고르기: 고른 적이 없으면 브라우저 언어를 따른다 */window.LANG='ko';try{LANG=localStorage.getItem('fit-lang')||(/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':'en')}catch{}if(LANG==='ja')document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap"><script src="./ja.js?v=12.25-4"><\/script>');else if(LANG==='en')document.write('<script src="./en.js?v=12.25-4"><\/script>')</script>
 <style>
 .lk{border:0;background:none;padding:6px 10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #lang{display:flex;justify-content:center;gap:4px 20px;flex-wrap:wrap}
@@ -51,7 +51,7 @@ h1{position:absolute;left:20px;top:16px;font-size:18px;font-weight:600;color:var
 .pop button{text-align:left;background:none}.pop b{font-size:13px;font-weight:600;color:var(--dim);padding:6px 16px 0}.pop p{font-size:13px;color:var(--dim);padding:0 16px 6px;max-width:230px}.pop hr{border:0;border-top:1px solid var(--card);width:100%;margin:4px 0}#bgs{display:grid;grid-template-columns:repeat(6,44px);padding:0 8px}#bgs button{padding:0;display:grid;place-items:center;background:none}#bgs i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(120 130 120/.45)}#bgs [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pick)}#faces{display:grid;grid-template-columns:1fr 1fr}
 #stage.day h1{color:#1f2621}#stage.night h1{color:#edf1ec}#pSet{width:296px}#pSet p{max-width:none}
 #bar2{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:32px;padding:6px 8px}#bar2 button{background:none;border-radius:24px;padding:0 11px;white-space:nowrap}#bar2 [aria-pressed=true]{background:var(--card);font-weight:600}#bar2 #snapIt{background:var(--ink);color:var(--bg);padding:0 18px}@container(max-width:345px){#bar2 button{padding:0 7px}#bar2 #snapIt{padding:0 12px}}
-.rank{font-size:16px;margin:0 0 8px}.rk{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}.r0,.r1{background:#d5e6d2;color:#1f4a22}.r2{background:#f3e6b8;color:#574300}.r3{background:#f6d3b0;color:#6a3300}.r4{background:#f0c2c7;color:#7a1626}.perf{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.perf th{font-weight:500;color:var(--dim);text-align:left}.perf td,.perf th{padding:6px 6px 6px 0;border-bottom:1px solid var(--card)}.vrc{margin-top:22px}.vrc h3{font-size:15px;margin:0 0 6px}.steps{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6}.steps li{margin-bottom:6px}.btn{display:inline-flex;justify-self:start;align-self:start;width:max-content;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none}#oops{position:absolute;z-index:6;right:12px;top:12px;font-size:14px;min-height:40px}#hello #hTry,#hCloset{background:none;text-decoration:underline;text-underline-offset:3px;min-height:44px}#fitIt{position:absolute;z-index:3;left:50%;bottom:84px;transform:translateX(-50%);white-space:nowrap;border-radius:24px}#lastPic{position:absolute;z-index:3;right:12px;bottom:88px;padding:3px;width:62px;background:var(--bg)}#lastPic img{width:100%;display:block;border-radius:6px}#rep{width:min(720px,100%);height:100%;font:13px/1.6 ui-monospace,monospace;background:var(--card);color:var(--ink);border:0;border-radius:8px;padding:14px;resize:none}#pPose{display:flex;flex-wrap:wrap;width:min(400px,calc(100% - 16px))}#pPose[hidden]{display:none}#pPose>b{flex:0 0 100%;padding:4px 10px 0}#pPose button{padding:0 13px;min-height:40px}#pPose hr{display:none}#pPose #faces{display:flex;flex-wrap:wrap;gap:4px}#hello small a{color:inherit}
+.vrc .row{margin:10px 0}.vrc a{color:inherit;font-weight:600;text-underline-offset:3px;display:inline-block;padding:6px 0}.rank{font-size:16px;margin:0 0 8px}.rk{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}.r0,.r1{background:#d5e6d2;color:#1f4a22}.r2{background:#f3e6b8;color:#574300}.r3{background:#f6d3b0;color:#6a3300}.r4{background:#f0c2c7;color:#7a1626}.perf{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.perf th{font-weight:500;color:var(--dim);text-align:left}.perf td,.perf th{padding:6px 6px 6px 0;border-bottom:1px solid var(--card)}.vrc{margin-top:22px}.vrc h3{font-size:15px;margin:0 0 6px}.steps{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6}.steps li{margin-bottom:6px}.btn{display:inline-flex;justify-self:start;align-self:start;width:max-content;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none}#oops{position:absolute;z-index:6;right:12px;top:12px;font-size:14px;min-height:40px}#hello #hTry,#hCloset{background:none;text-decoration:underline;text-underline-offset:3px;min-height:44px}#fitIt{position:absolute;z-index:3;left:50%;bottom:84px;transform:translateX(-50%);white-space:nowrap;border-radius:24px}#lastPic{position:absolute;z-index:3;right:12px;bottom:88px;padding:3px;width:62px;background:var(--bg)}#lastPic img{width:100%;display:block;border-radius:6px}#rep{width:min(720px,100%);height:100%;font:13px/1.6 ui-monospace,monospace;background:var(--card);color:var(--ink);border:0;border-radius:8px;padding:14px;resize:none}#pPose{display:flex;flex-wrap:wrap;width:min(400px,calc(100% - 16px))}#pPose[hidden]{display:none}#pPose>b{flex:0 0 100%;padding:4px 10px 0}#pPose button{padding:0 13px;min-height:40px}#pPose hr{display:none}#pPose #faces{display:flex;flex-wrap:wrap;gap:4px}#hello small a{color:inherit}
 #bar3{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);display:grid;gap:2px;background:var(--bg);border-radius:20px;padding:8px;width:max-content;max-width:calc(100% - 16px)}#bar3>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px}.sz{width:min(300px,70vw);display:flex!important;align-items:center;gap:12px;white-space:nowrap}.sz input{flex:1}#bar3 button{background:none;border-radius:14px;padding:0 12px;white-space:nowrap}#bar3 [aria-pressed=true]{background:var(--card);font-weight:600}#bar3 .go{background:var(--ink);color:var(--bg)}#bar3 label{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);padding:0 8px}#bar3 input{width:92px;height:44px;accent-color:var(--ink)}#dot{position:absolute;z-index:2;pointer-events:none;border:2px solid #fafbf9;border-radius:50%;box-shadow:0 0 0 1px rgb(20 26 21/.6);transform:translate(-50%,-50%)}
 #guide{position:absolute;z-index:2;pointer-events:none;box-shadow:0 0 0 2000px rgb(20 26 21/.38);outline:2px solid #fafbf9}#guide.clear{background:repeating-conic-gradient(#fff 0 25%,#dfe3dd 0 50%) 0 0/20px 20px;z-index:0}#stage canvas{z-index:1}.pop button[aria-pressed=true]{background:var(--card);font-weight:600}
 #stage:has(#fitIt:not([hidden])) #msg,#stage:has(#done:not([hidden])) #msg{bottom:142px}body.edit #msg{bottom:auto!important;top:14px}#done{position:absolute;z-index:3;left:50%;bottom:84px;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}#done button{border-radius:24px}#ask{border:0;border-radius:14px;padding:22px;max-width:340px;background:var(--bg);color:var(--ink)}#ask::backdrop{background:rgba(31,38,33,.45)}#ask p{margin:0 0 16px}#msg{white-space:pre-line;position:absolute;z-index:5;left:50%;bottom:84px;transform:translateX(-50%);background:#1f2621;color:#fafbf9;padding:9px 16px;border-radius:8px;width:max-content;max-width:calc(100% - 40px);text-align:center}
@@ -117,41 +117,41 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/TGALoader.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/SkeletonUtils.js">
-<link rel="modulepreload" href="./reader.js?v=12.25-3">
-<link rel="modulepreload" href="./compact.js?v=12.25-3">
-<link rel="modulepreload" href="./fbx.js?v=12.25-3">
-<link rel="modulepreload" href="./unity.js?v=12.25-3">
-<link rel="modulepreload" href="./lil.js?v=12.25-3">
-<link rel="modulepreload" href="./spring.js?v=12.25-3">
-<link rel="modulepreload" href="./wardrobe.js?v=12.25-3">
-<link rel="modulepreload" href="./bg.js?v=12.25-3">
-<link rel="modulepreload" href="./photos.js?v=12.25-3">
-<link rel="modulepreload" href="./fit.js?v=12.25-3">
-<link rel="modulepreload" href="./vrm.js?v=12.25-3">
-<link rel="modulepreload" href="./vrm0.js?v=12.25-3">
-<link rel="modulepreload" href="./vrc.js?v=12.25-3">
-<link rel="modulepreload" href="./perf.js?v=12.25-3">
-<link rel="modulepreload" href="./brush.js?v=12.25-3">
+<link rel="modulepreload" href="./reader.js?v=12.25-4">
+<link rel="modulepreload" href="./compact.js?v=12.25-4">
+<link rel="modulepreload" href="./fbx.js?v=12.25-4">
+<link rel="modulepreload" href="./unity.js?v=12.25-4">
+<link rel="modulepreload" href="./lil.js?v=12.25-4">
+<link rel="modulepreload" href="./spring.js?v=12.25-4">
+<link rel="modulepreload" href="./wardrobe.js?v=12.25-4">
+<link rel="modulepreload" href="./bg.js?v=12.25-4">
+<link rel="modulepreload" href="./photos.js?v=12.25-4">
+<link rel="modulepreload" href="./fit.js?v=12.25-4">
+<link rel="modulepreload" href="./vrm.js?v=12.25-4">
+<link rel="modulepreload" href="./vrm0.js?v=12.25-4">
+<link rel="modulepreload" href="./vrc.js?v=12.25-4">
+<link rel="modulepreload" href="./perf.js?v=12.25-4">
+<link rel="modulepreload" href="./brush.js?v=12.25-4">
 <script>setTimeout(()=>{if(!window.fitReady){const p=document.getElementById("h1p");p.textContent="3D 기능을 불러오지 못했어요. 인터넷 연결이나 차단 프로그램을 확인하고 새로고침해 주세요.";p.setAttribute("role","alert")}},15000)</script>
-<script>globalThis.FBXW="./fbxw.js?v=12.25-3"</script>
+<script>globalThis.FBXW="./fbxw.js?v=12.25-4"</script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {readFbx} from './fbx.js?v=12.25-3';
+import {readFbx} from './fbx.js?v=12.25-4';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.25-3';
-import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.25-3';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.25-3';
-import {Springs,legCaps} from './spring.js?v=12.25-3';
-import * as Shelf from './wardrobe.js?v=12.25-3';
-import * as Album from './photos.js?v=12.25-3';
-import {SETS,stageSet} from './bg.js?v=12.25-3';
-import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.25-3';
-import {exportVRM,zip,arkit} from './vrm.js?v=12.25-3';import {binds1} from './vrm0.js?v=12.25-3';
-import {fitFile,unityPackage} from './vrc.js?v=12.25-3';
-import {measure,judge,worst,RANK} from './perf.js?v=12.25-3';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.25-3';
-const VER='12.25-3';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=12.25-4';
+import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=12.25-4';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=12.25-4';
+import {Springs,legCaps} from './spring.js?v=12.25-4';
+import * as Shelf from './wardrobe.js?v=12.25-4';
+import * as Album from './photos.js?v=12.25-4';
+import {SETS,stageSet} from './bg.js?v=12.25-4';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=12.25-4';
+import {exportVRM,zip,arkit} from './vrm.js?v=12.25-4';import {binds1} from './vrm0.js?v=12.25-4';
+import {fitFile,unityPackage} from './vrc.js?v=12.25-4';
+import {measure,judge,worst,RANK} from './perf.js?v=12.25-4';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=12.25-4';
+const VER='12.25-4';
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
 let mt,step='';const say=(s,ms=3500)=>{if(ms===0&&s)step=s;$('msg').textContent=s;$('msg').hidden=!s;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -467,7 +467,7 @@ const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.z
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={get blob(){return zip('avatar.vrm',this.data)},name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
 let vrc=null;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0)})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.25-3'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),{default:code}=await import('./unitytool.js?v=12.25-4'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data}]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async()=>{try{await dl.save(site?{filename:vrc.name,data:new Blob([vrc.data])}:{filename:vrc.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',vrc.data)});say('저장했어요. 유니티 프로젝트에 넣어주세요.')}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
@@ -478,7 +478,7 @@ function perfBox(){const w=el('section',{className:'sec',id:'perf'},el('h2',{tex
   const t=el('table',{className:'perf'},el('tr',{},...['항목',...(c?['옷 전','옷 입고']:['지금']),'PC 등급'].map(x=>el('th',{textContent:x}))),...b.map(x=>el('tr',{},el('td',{textContent:x.name}),c?el('td',{textContent:was(x.k)?num(was(x.k)):'-'}):null,el('td',{textContent:num(x)}),el('td',{},tag(x.pc)))));
   w.replaceChildren(w.firstChild,top,...(bad.length?[el('p',{className:'fit',textContent:'등급을 떨어뜨리는 것: '+bad.map(x=>x.name).join(', ')}),el('ul',{className:'steps'},...bad.slice(0,3).map(x=>el('li',{textContent:x.name+': '+TIP[x.k]})))]:[]),...(m>2?[el('p',{className:'fit',textContent:'휴대폰과 Quest에서는 기본 설정으로 안 보여요. 모바일용은 따로 줄여야 해요.'})]:[]),el('details',{className:'adj',open:openAdj.has('perf'),ontoggle(){this.open?openAdj.add('perf'):openAdj.delete('perf')}},el('summary',{textContent:'항목별로 보기'}),t,el('p',{className:'fit',textContent:'꺼둔 부위도 VRChat은 함께 세요. 파티클, 조명, 충돌 검사 등은 세지 않아서 실제 등급은 더 낮을 수 있어요. 정확한 등급은 유니티의 VRChat SDK 창에서 확인하세요.'})))
  })().catch(e=>{console.warn(e);w.remove()});return w}
-function vrcBox(){const w=el('div',{className:'vrc'},el('h3',{textContent:'VRChat용 (시험 중)'}),el('p',{className:'fit',textContent:'맞춘 옷을 유니티 파일로 만들어요. 유니티와 VRChat SDK가 있어야 하고, 업로드는 유니티에서 직접 해요.'}),el('div',{className:'row'},el('button',{textContent:'VRChat용 만들기',disabled:!outfits.length,onclick(){if(making)return;guard(f=>once(async()=>{if(f)await fitNow(f);say('VRChat용으로 만드는 중…',0);await held(makeVRC);panel();say('다 만들었어요.');if(dl)giveU()}))}}),vrc&&dl?el('button',{textContent:'다시 받기',onclick:giveU}):null));
+function vrcBox(){const w=el('div',{className:'vrc'},el('h3',{textContent:'VRChat용 (시험 중)'}),el('p',{className:'fit',textContent:'맞춘 옷을 유니티 파일로 만들어요. 유니티와 VRChat SDK가 있어야 하고, 업로드는 유니티에서 직접 해요.'}),el('div',{className:'row'},el('button',{textContent:'VRChat용 만들기',disabled:!outfits.length,onclick(){if(making)return;guard(f=>once(async()=>{if(f)await fitNow(f);say('VRChat용으로 만드는 중…',0);await held(makeVRC);panel();say('다 만들었어요.');if(dl)giveU()}))}}),vrc&&dl?el('button',{textContent:'다시 받기',onclick:giveU}):null),el('p',{className:'fit',textContent:'만든 파일에 유니티 도구도 들어 있어요. 일본어 설명서는 BOOTH에 있어요.'}),el('p',{className:'fit'},el('a',{href:'https://avatar-fitting.booth.pm/items/9508484',target:'_blank',rel:'noopener',textContent:'BOOTH에서 도구와 설명서 받기 (무료)'})));
  if(vrc){const S=vrc.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(vrc.data.length/1048576).toFixed(1)}MB, 옷 ${S.parts}부위, 흔들리는 부분 ${S.springs}곳`}),el('ol',{className:'steps'},...['VRChat 아바타 프로젝트에 원래 아바타와 옷 패키지를 넣고, 아바타를 씬에 올려요.','받은 파일을 더블클릭해 넣으면 피팅룸 창이 열려요. 안 열리면 위쪽 메뉴에서 Tools > Avatar Fitting Room을 눌러요.','아바타를 넣고 옷 입히기를 누르면 복사본에 옷이 입혀져요. 확인한 뒤 VRChat SDK로 올려요.'].map(t=>el('li',{textContent:t}))),el('p',{className:'fit',textContent:'여러 벌을 한 번에 넣고 VRChat 메뉴에서 갈아입는 기능은 유료 유니티 도구로 준비하고 있어요.'}))}return w}
 // 안 맞춘 옷을 그대로 저장하기 전에 한 번 묻는다
 let making=false;const once=f=>{making=true;return busy(f).finally(()=>making=false)};/* 두 번 눌러도 파일은 하나만 */
