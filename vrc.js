@@ -1,8 +1,8 @@
 // VRChat용: 맞춘 옷을 유니티 패키지로. 안에는 옷 파일과, 유니티에서 아바타에 입혀주는 스크립트가 들어간다.
 // 좌표는 모두 x를 뒤집은 왼손 좌표(유니티 방식)로 적는다.
 import * as T from 'three';
-import {human,twin,covered} from './fit.js?v=12.29-5';
-import {toned,isToned,bake} from './lil.js?v=12.29-5';
+import {human,twin,covered} from './fit.js?v=12.29-6';
+import {toned,isToned,bake} from './lil.js?v=12.29-6';
 const V=()=>new T.Vector3(),M4=()=>new T.Matrix4(),X=new T.Matrix4().makeScale(-1,1,1),flip=m=>M4().multiplyMatrices(X,m).multiply(X);
 const nm=o=>o.userData?.originalName||o.name||'bone',nk=o=>nm(o).toLowerCase().replace(/[^a-z0-9\u3040-\u9fff]/g,''),pause=()=>new Promise(r=>setTimeout(r,0));
 class Out{constructor(){this.p=[]}raw(u){this.p.push(u instanceof Uint8Array?u:new Uint8Array(u.buffer,u.byteOffset,u.byteLength));return this}i(...a){return this.raw(Int32Array.from(a))}f(...a){return this.raw(Float32Array.from(a))}s(t){const u=new TextEncoder().encode(t||'');return this.i(u.length).raw(u)}m(m){const e=m.elements;return this.f(e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14])}async done(){return new Uint8Array(await new Blob(this.p).arrayBuffer())}}
@@ -59,5 +59,6 @@ export async function fitFile({avatar,outfits,body=[],title,outfit,say}){
  w.i(sp.length);for(const x of sp)w.i(...x);
  return{data:await w.done(),stats:{parts:parts.length,mats:mats.length,linked,bones:add.length,springs:sp.length,tris}}}
 // 유니티 패키지 = 파일마다 번호 폴더를 둔 tar.gz
-export async function unityPackage(files){const enc=new TextEncoder,P=[],tar=(name,u)=>{const h=new Uint8Array(512),put=(s,o)=>h.set(enc.encode(s),o);put(name,0);put('0000644\0',100);put('0000000\0',108);put('0000000\0',116);put(u.length.toString(8).padStart(11,'0')+'\0',124);put('00000000000\0',136);put('        ',148);put('0',156);put('ustar\x0000',257);let c=0;for(const x of h)c+=x;put(c.toString(8).padStart(6,'0')+'\0 ',148);P.push(h,u);const r=(512-u.length%512)%512;if(r)P.push(new Uint8Array(r))};
+// 날짜가 0이면 유니티가 새 파일을 옛 파일로 보고, 바뀐 스크립트도 다시 컴파일하지 않는다
+export async function unityPackage(files){const when=Math.floor(Date.now()/1000).toString(8).padStart(11,'0'),enc=new TextEncoder,P=[],tar=(name,u)=>{const h=new Uint8Array(512),put=(s,o)=>h.set(enc.encode(s),o);put(name,0);put('0000644\0',100);put('0000000\0',108);put('0000000\0',116);put(u.length.toString(8).padStart(11,'0')+'\0',124);put(when+'\0',136);put('        ',148);put('0',156);put('ustar\x0000',257);let c=0;for(const x of h)c+=x;put(c.toString(8).padStart(6,'0')+'\0 ',148);P.push(h,u);const r=(512-u.length%512)%512;if(r)P.push(new Uint8Array(r))};
  for(const f of files){tar(f.guid+'/asset',f.data);tar(f.guid+'/asset.meta',enc.encode(`fileFormatVersion: 2\nguid: ${f.guid}\n`));tar(f.guid+'/pathname',enc.encode(f.path))}P.push(new Uint8Array(1024));return new Uint8Array(await new Response(new Blob(P).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
