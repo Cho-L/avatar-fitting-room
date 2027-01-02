@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238c9f8a'/%3E%3Cpath d='M12 6h8l4 4-3 3v13H11V13l-3-3z' fill='%23fafbf9'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A 3D fitting room in Korean for VRChat-style avatars. Open an avatar file and outfit files you own (unitypackage, FBX, VRM, GLB, zip) and see the outfit on the avatar without Unity. Files stay in the browser, in a closet of thumbnails; pick the creator's size and colour, change pose, take photos and compare looks. Boneless accessories attach to head, face, neck, back, waist or hands. Auto-fits an outfit made for another body by retargeting bones and pushing cloth out of the body, and exports the dressed avatar as a VRM file. Studio, white, sunset, night, cherry blossom and snow backdrops with matching light, expressions, and framed photos with optional transparent background. Also called virtual try-on, avatar dress-up, outfit previewer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
-<script>/* 말 고르기: 고른 적이 없으면 브라우저 언어를 따른다 */window.LANG='ko';try{LANG=localStorage.getItem('fit-lang')||(/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':'en')}catch{}if(LANG==='ja')document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap"><script src="./ja.js?v=01.02-2"><\/script>');else if(LANG==='en')document.write('<script src="./en.js?v=01.02-2"><\/script>')</script>
+<script>/* 말 고르기: 고른 적이 없으면 브라우저 언어를 따른다 */window.LANG='ko';try{LANG=localStorage.getItem('fit-lang')||(/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':'en')}catch{}if(LANG==='ja')document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap"><script src="./ja.js?v=01.02-3"><\/script>');else if(LANG==='en')document.write('<script src="./en.js?v=01.02-3"><\/script>')</script>
 <style>
 .lk{border:0;background:none;padding:6px 10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #lang{display:flex;justify-content:center;gap:4px 20px;flex-wrap:wrap}
@@ -119,43 +119,43 @@ summary{min-height:44px;display:flex;align-items:center;justify-content:space-be
 <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/TGALoader.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="modulepreload" href="./vendor/three/examples/jsm/utils/SkeletonUtils.js">
-<link rel="modulepreload" href="./reader.js?v=01.02-2">
-<link rel="modulepreload" href="./compact.js?v=01.02-2">
-<link rel="modulepreload" href="./fbx.js?v=01.02-2">
-<link rel="modulepreload" href="./unity.js?v=01.02-2">
-<link rel="modulepreload" href="./lil.js?v=01.02-2">
-<link rel="modulepreload" href="./spring.js?v=01.02-2">
-<link rel="modulepreload" href="./wardrobe.js?v=01.02-2">
-<link rel="modulepreload" href="./recipe.js?v=01.02-2">
-<link rel="modulepreload" href="./bg.js?v=01.02-2">
-<link rel="modulepreload" href="./photos.js?v=01.02-2">
-<link rel="modulepreload" href="./fit.js?v=01.02-2">
-<link rel="modulepreload" href="./vrm.js?v=01.02-2">
-<link rel="modulepreload" href="./vrm0.js?v=01.02-2">
-<link rel="modulepreload" href="./vrc.js?v=01.02-2">
-<link rel="modulepreload" href="./perf.js?v=01.02-2">
-<link rel="modulepreload" href="./brush.js?v=01.02-2">
+<link rel="modulepreload" href="./reader.js?v=01.02-3">
+<link rel="modulepreload" href="./compact.js?v=01.02-3">
+<link rel="modulepreload" href="./fbx.js?v=01.02-3">
+<link rel="modulepreload" href="./unity.js?v=01.02-3">
+<link rel="modulepreload" href="./lil.js?v=01.02-3">
+<link rel="modulepreload" href="./spring.js?v=01.02-3">
+<link rel="modulepreload" href="./wardrobe.js?v=01.02-3">
+<link rel="modulepreload" href="./recipe.js?v=01.02-3">
+<link rel="modulepreload" href="./bg.js?v=01.02-3">
+<link rel="modulepreload" href="./photos.js?v=01.02-3">
+<link rel="modulepreload" href="./fit.js?v=01.02-3">
+<link rel="modulepreload" href="./vrm.js?v=01.02-3">
+<link rel="modulepreload" href="./vrm0.js?v=01.02-3">
+<link rel="modulepreload" href="./vrc.js?v=01.02-3">
+<link rel="modulepreload" href="./perf.js?v=01.02-3">
+<link rel="modulepreload" href="./brush.js?v=01.02-3">
 <script>setTimeout(()=>{if(!window.fitReady){const p=document.getElementById("h1p");p.textContent="3D 기능을 불러오지 못했어요. 인터넷 연결이나 차단 프로그램을 확인하고 새로고침해 주세요.";p.setAttribute("role","alert")}},15000)</script>
-<script>globalThis.FBXW="./fbxw.js?v=01.02-2"</script>
+<script>globalThis.FBXW="./fbxw.js?v=01.02-3"</script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {readFbx} from './fbx.js?v=01.02-2';
+import {readFbx} from './fbx.js?v=01.02-3';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=01.02-2';
-import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=01.02-2';
-import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=01.02-2';
-import {Springs,legCaps} from './spring.js?v=01.02-2';
-import * as Shelf from './wardrobe.js?v=01.02-2';
-import * as Rec from './recipe.js?v=01.02-2';
-import * as Album from './photos.js?v=01.02-2';
-import {SETS,stageSet} from './bg.js?v=01.02-2';
-import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=01.02-2';
-import {exportVRM,zip,arkit} from './vrm.js?v=01.02-2';import {binds1} from './vrm0.js?v=01.02-2';
-import {fitFile,unityPackage,looks} from './vrc.js?v=01.02-2';
-import {measure,judge,worst,RANK} from './perf.js?v=01.02-2';
-import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=01.02-2';
-const VER='01.02-2';
+import {readAll,texture,IMG,MODEL,base,ext,stem,size,skipped,compact} from './reader.js?v=01.02-3';
+import {prefabs,avatars,needed,parseMat,partKeys,parentKeys,look as partLook} from './unity.js?v=01.02-3';
+import {lil,setMap,lineMat,light,world,vh} from './lil.js?v=01.02-3';
+import {Springs,legCaps} from './spring.js?v=01.02-3';
+import * as Shelf from './wardrobe.js?v=01.02-3';
+import * as Rec from './recipe.js?v=01.02-3';
+import * as Album from './photos.js?v=01.02-3';
+import {SETS,stageSet} from './bg.js?v=01.02-3';
+import {autofit,skin,sunk,covered,ankles,fingertips,live,armRoom,own,tuck,skinFill} from './fit.js?v=01.02-3';
+import {exportVRM,zip,arkit} from './vrm.js?v=01.02-3';import {binds1} from './vrm0.js?v=01.02-3';
+import {fitFile,unityPackage,looks} from './vrc.js?v=01.02-3';
+import {measure,judge,worst,RANK} from './perf.js?v=01.02-3';
+import {Brush,applyDiff,save as saveCut,load as loadCut} from './brush.js?v=01.02-3';
+const VER='01.02-3';
 for(const[k,t]of[['ko','한국어'],['ja','日本語'],['en','English']])if(k!==LANG){const b=document.createElement('button');b.type='button';b.className='lk';b.textContent=t;b.lang=k;b.onclick=()=>{try{localStorage.setItem('fit-lang',k)}catch{}location.reload()};document.getElementById('lang').append(b)}
 {let ok=null;try{ok=document.createElement('canvas').getContext('webgl2')}catch{}if(!ok){window.fitReady=true;const p=document.getElementById('h1p');p.setAttribute('role','alert');p.textContent='이 브라우저에서는 3D를 켤 수 없어요. 컴퓨터 크롬에서 열거나, 브라우저 설정에서 하드웨어 가속을 켜고 다시 열어주세요.';document.getElementById('hOpen').hidden=true;throw Error('webgl2')}ok.getExtension('WEBGL_lose_context')?.loseContext()}
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e},press=(b,on)=>(b.setAttribute('aria-pressed',!!on),b);
@@ -470,7 +470,7 @@ const endEdit=()=>edit&&busy(async()=>{const E=edit,r=E.r;edit=null;bar3();docum
 let made=null;
 const give=async()=>{try{await dl.save(site?{filename:made.name.replace(/ VRM\.zip$/,'.vrm'),data:new Blob([made.data])}:{filename:made.name,data:made.blob});say(site?'VRM 파일을 내려받았어요.':'저장했어요. 압축을 풀면 VRM 파일이 나와요.',6000)}catch(e){say(e?.code==='declined'?'저장하지 않았어요. 아래 버튼으로 다시 받을 수 있어요.':e?.code==='too_large'?'이 기기에서 저장하기엔 파일이 너무 커요. 컴퓨터에서 해주세요.':'여기서는 저장할 수 없어요. 컴퓨터 브라우저에서 열어주세요.',6000)}};
 async function makeVRM(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];const H=avatar.X.max.y-avatar.X.min.y,real=H>10?H/100:H<.2?H*100:H,out=await exportVRM({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),say:t=>say(t,0),scale:real/1.5}),n=(title(avatar.item).replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'avatar').slice(0,40);made={get blob(){return zip('avatar.vrm',this.data)},name:n+' VRM.zip',size:out.data.length,stats:out.stats,data:out.data}}finally{pose=p0;poseAll();setFace(f0)}}
-let vrc=null;const TRIALURL='https://avatar-fitting.booth.pm/items/9552915',TRIAL=()=>Date.now()<Date.UTC(2027,0,12,15);const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let vrc=null;const TRIALURL='https://avatar-fitting.booth.pm/items/9552915',TRIAL=()=>Date.now()<Date.UTC(2027,0,12,15),PROURL='https://avatar-fitting.booth.pm/items/9600865',PRO=false/* 유료판을 공개하면 true로 바꾼다 */;const safe=(s,d)=>(s.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||d).slice(0,40),hexid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 // 저장할 때 고르는 것: 옷 그림의 최대 크기(0이면 그대로)와 다른 색도 담을지
 const pk={max:2048,colors:true};try{Object.assign(pk,JSON.parse(localStorage.getItem('fit-pack')||'{}'))}catch{}
 const packOpts=()=>el('div',{className:'pk'},row('옷 그림 크기',pickOne([['0','원본 그대로'],['2048','최대 2048 (추천)'],['1024','최대 1024 (가장 가벼움)']],String(pk.max),v=>{pk.max=+v;keepPk()})),el('label',{className:'sw'},el('input',{type:'checkbox',id:'pkc'+uid++,checked:pk.colors,onchange(){pk.colors=this.checked;keepPk()}}),'다른 색도 담기 (Pro에서 사용)'));
@@ -478,7 +478,7 @@ const keepPk=()=>{try{localStorage.setItem('fit-pack',JSON.stringify(pk))}catch{
 // 지금 체형 폴더 안의 다른 색들. 지금 색이 맨 앞, 도구가 쓰는 만큼(8개)만
 const colorsOf=r=>{const c=r.preset;if(!c||!r.presets||r.presets.length<2)return[];const L=r.presets.filter(p=>p.dir===c.dir),n=short(L.map(p=>p.name)),has=g=>/^[0-9a-f]{32}$/.test(g||'')&&r.G[g]?g:'';return[c,...L.filter(p=>p!==c)].slice(0,8).map(p=>({name:n[L.indexOf(p)]||p.name,of:(m,k)=>{const d=m.userData,i=d.slots.indexOf(k);return has(partLook(p,d).m[i]||r.link[d.src[k]?.name])}}))};
 async function fitData(){const p0=pose,f0=face;try{setFace('');pose='팔 벌리기';poseAll();hide();stand.updateMatrixWorld(true);for(const r of outfits)r.bone=SLOT[r.slot];return await fitFile({avatar,outfits,body:avatar.meshes.filter(m=>m.visible&&isBody(m)&&!m.userData.headish),title:title(avatar.item),outfit:outfits.map(r=>title(r.item)).join(' + ').slice(0,60),say:t=>say(t,0),colors:pk.colors&&outfits.length===1?colorsOf(outfits[0]):[]})}finally{pose=p0;poseAll();setFace(f0)}}
-async function makeVRC(){const out=await fitData(),A=new Map,lost=new Set;for(const r of outfits)looks(r,await Shelf.files(r.item.id)||[],A,lost,out.extra,pk.max);const {default:code}=await import('./unitytool.js?v=01.02-2'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data},...A.values()]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
+async function makeVRC(){const out=await fitData(),A=new Map,lost=new Set;for(const r of outfits)looks(r,await Shelf.files(r.item.id)||[],A,lost,out.extra,pk.max);const {default:code}=await import('./unitytool.js?v=01.02-3'),n=safe(outfits.map(r=>title(r.item)).join(' '),'outfit'),data=await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},{guid:hexid(),path:`Assets/AvatarFittingRoom/${n}.fitroom.bytes`,data:out.data},...A.values()]);vrc={name:n+' VRChat.unitypackage',data,stats:out.stats}}
 const giveU=async(o=vrc)=>{try{await dl.save(site?{filename:o.name,data:new Blob([o.data])}:{filename:o.name.replace(/unitypackage$/,'zip'),data:zip('outfit.unitypackage',new Uint8Array(await new Response(o.data).arrayBuffer()))});say(matchMedia('(pointer:coarse)').matches?'저장했어요. 이 파일을 컴퓨터로 옮겨서 유니티에 넣어주세요.':'저장했어요. 유니티 프로젝트에 넣어주세요.',6000);return true}catch(e){if(e?.name!=='AbortError')say('저장하지 못했어요. 다시 눌러주세요.')}};
 // ---------- VRChat 성능 미리보기 ----------
 let perfN=0;const TIP={tris:'옷의 "부위 보이기"에서 안 쓰는 부위를 끄거나, 유니티에서 원래 옷을 지워요',tex:'유니티에서 이미지 최대 크기를 1024로 줄여요',skin:'유니티에서 안 쓰는 원래 옷을 지우거나 메쉬를 합쳐요',basic:'안 쓰는 소품을 빼요',slots:'유니티에서 재질을 합쳐요',bones:'유니티에서 안 쓰는 원래 옷과 뼈를 지워요',phys:'유니티에서 안 쓰는 흔들림을 지워요'};
@@ -490,7 +490,7 @@ function perfBox(){const w=el('section',{className:'sec',id:'perf'},el('h2',{tex
   w.replaceChildren(w.firstChild,top,...(bad.length?[el('p',{className:'fit',textContent:'등급을 떨어뜨리는 것: '+bad.map(x=>x.name).join(', ')})]:[]),...(m>2?[el('p',{className:'fit',textContent:'휴대폰과 Quest에서는 기본 설정으로 안 보여요. 모바일용은 따로 줄여야 해요.'})]:[]),el('details',{className:'adj',open:openAdj.has('perf'),ontoggle(){this.open?openAdj.add('perf'):openAdj.delete('perf')}},el('summary',{textContent:'줄이는 방법과 항목별 수치'}),...(bad.length?[el('ul',{className:'steps'},...bad.slice(0,3).map(x=>el('li',{textContent:x.name+': '+TIP[x.k]})))]:[]),t,el('p',{className:'fit',textContent:'꺼둔 부위도 VRChat은 함께 세요. 파티클, 조명, 충돌 검사 등은 세지 않아서 실제 등급은 더 낮을 수 있어요. 정확한 등급은 유니티의 VRChat SDK 창에서 확인하세요.'})))
  })().catch(e=>{console.warn(e);w.remove()});return w}
 function vrcBox(){const w=el('div',{className:'vrc'},el('h3',{textContent:'VRChat용 (유니티에서 열기)'}),el('p',{className:'fit',textContent:'맞춘 옷을 유니티 파일로 만들어요. 유니티와 VRChat SDK가 있어야 하고, 업로드는 유니티에서 직접 해요.'}),packOpts(),el('div',{className:'row'},el('button',{className:'go',textContent:'VRChat용 만들기',disabled:!outfits.length,onclick(){if(making)return;guard(f=>once(async()=>{if(f)await fitNow(f);say('VRChat용으로 만드는 중…',0);await held(makeVRC);panel();say('다 만들었어요.');if(dl)giveU()}))}}),vrc&&dl?el('button',{textContent:'다시 받기',onclick(){giveU()}}):null),el('p',{className:'fit',textContent:'만든 파일에 유니티 도구도 들어 있어요. 일본어·영어 설명서는 BOOTH에 있어요.'}),el('p',{className:'fit'},el('a',{href:'https://avatar-fitting.booth.pm/items/9508484',target:'_blank',rel:'noopener',textContent:'BOOTH에서 도구와 설명서 받기 (무료)'})));
- if(vrc){const S=vrc.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(vrc.data.size/1048576).toFixed(1)}MB, 옷 ${S.parts}부위, 흔들리는 부분 ${S.springs}곳`}),el('ol',{className:'steps'},...['VRChat 아바타 프로젝트에 원래 아바타를 넣고 씬에 올려요. 옷 패키지는 따로 넣지 않아도 돼요. 옷이 쓰는 셰이더(lilToon 등)는 있어야 해요.','받은 파일을 더블클릭해 넣으면 피팅룸 창이 열려요. 안 열리면 위쪽 메뉴에서 Tools > Avatar Fitting Room을 눌러요.','아바타를 넣고 옷 입히기를 누르면 복사본에 옷이 입혀져요. 확인한 뒤 VRChat SDK로 올려요.'].map(t=>el('li',{textContent:t}))),TRIAL()?el('p',{className:'fit'},'여러 벌을 한 번에 넣고 VRChat 메뉴에서 갈아입으려면 Pro 체험판을 써보세요. 1월 12일까지 무료예요. ',el('a',{href:TRIALURL,target:'_blank',rel:'noopener',textContent:'BOOTH에서 받기'}),' 이미 넣었다면 유니티 위쪽 메뉴에서 Tools > Avatar Fitting Room Pro를 열어요. 0.11 이하라면 새 버전을 받아주세요.'):el('p',{className:'fit',textContent:'여러 벌을 한 번에 넣고 VRChat 메뉴에서 갈아입는 기능은 유료 유니티 도구로 준비하고 있어요.'}))}return w}
+ if(vrc){const S=vrc.stats;w.append(el('p',{className:'fit',textContent:`마지막으로 만든 파일: ${(vrc.data.size/1048576).toFixed(1)}MB, 옷 ${S.parts}부위, 흔들리는 부분 ${S.springs}곳`}),el('ol',{className:'steps'},...['VRChat 아바타 프로젝트에 원래 아바타를 넣고 씬에 올려요. 옷 패키지는 따로 넣지 않아도 돼요. 옷이 쓰는 셰이더(lilToon 등)는 있어야 해요.','받은 파일을 더블클릭해 넣으면 피팅룸 창이 열려요. 안 열리면 위쪽 메뉴에서 Tools > Avatar Fitting Room을 눌러요.','아바타를 넣고 옷 입히기를 누르면 복사본에 옷이 입혀져요. 확인한 뒤 VRChat SDK로 올려요.'].map(t=>el('li',{textContent:t}))),TRIAL()?el('p',{className:'fit'},'여러 벌을 한 번에 넣고 VRChat 메뉴에서 갈아입으려면 Pro 체험판을 써보세요. 1월 12일까지 무료예요. ',el('a',{href:TRIALURL,target:'_blank',rel:'noopener',textContent:'BOOTH에서 받기'}),' 이미 넣었다면 유니티 위쪽 메뉴에서 Tools > Avatar Fitting Room Pro를 열어요. 0.11 이하라면 새 버전을 받아주세요.'):PRO?el('p',{className:'fit'},'여러 벌을 한 번에 넣고 VRChat 메뉴에서 갈아입으려면 유료 도구 Pro를 써보세요. ',el('a',{href:PROURL,target:'_blank',rel:'noopener',textContent:'BOOTH에서 보기'})):el('p',{className:'fit',textContent:'여러 벌을 한 번에 넣고 VRChat 메뉴에서 갈아입는 기능은 유료 유니티 도구로 준비하고 있어요.'}))}return w}
 // 안 맞춘 옷을 그대로 저장하기 전에 한 번 묻는다
 let making=false;const once=f=>{making=true;return busy(f).finally(()=>making=false)};/* 두 번 눌러도 파일은 하나만 */
 const guard=go=>{const r=needFit();if(!r)return go();$('ask').showModal();$('aFit').onclick=()=>{$('ask').close();go(r)};$('aGo').onclick=()=>{$('ask').close();go()};$('aNo').onclick=()=>$('ask').close()};
@@ -545,11 +545,11 @@ const packAll=()=>{if(allRun||making||!allPick?.size)return;const L=allList().fi
  return once(async()=>{const av=avatar,back=outfits.map(r=>({it:r.item,c:cfg(r)})),sel0=sel,st=stack,F=[],bad=[],used=new Set,A=new Map,lost=new Set;stack=false;let out=null;
  try{for(const i of L){if(allStop||avatar!==av)break;$('allP').textContent=`${F.length+bad.length+1}/${L.length}벌째 담는 중이에요. 창을 닫지 말고 기다려 주세요.`;await new Promise(q=>setTimeout(q,30));for(const x of[...outfits])off(x);
    try{const b=back.find(b=>b.it===i);await wear(i,b?{keep:true,cfg:b.c}:undefined);const r=outfits.find(x=>x.item===i);if(!r)throw Error('옷을 입히지 못함');if(!r.fitted&&lookOf(i)?.auto)await doFit(r);const o=await held(fitData);let n=safe(title(i),'outfit'),m=n,k=2;while(used.has(m.toLowerCase()))m=n+' '+k++;used.add(m.toLowerCase());F.push({guid:hexid(),path:`Assets/AvatarFittingRoom/${m}.fitroom.bytes`,data:o.data});looks(r,await Shelf.files(i.id)||[],A,lost,o.extra,pk.max)}catch(e){console.error(e);bad.push(title(i))}}
-  if(F.length&&!allStop&&avatar===av){$('allP').textContent='파일 하나로 묶는 중…';await new Promise(q=>setTimeout(q,30));const{default:code}=await import('./unitytool.js?v=01.02-2');out={name:`${safe(title(av.item),'avatar')} ${F.length} outfits VRChat.unitypackage`,data:await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},...F,...A.values()])};if(lost.size)console.warn('빠진 그림',lost.size)}}
+  if(F.length&&!allStop&&avatar===av){$('allP').textContent='파일 하나로 묶는 중…';await new Promise(q=>setTimeout(q,30));const{default:code}=await import('./unitytool.js?v=01.02-3');out={name:`${safe(title(av.item),'avatar')} ${F.length} outfits VRChat.unitypackage`,data:await unityPackage([{guid:'a7f1c0de51e94b0f8d2f17700f177001',path:'Assets/AvatarFittingRoom/Editor/FittingRoomDresser.cs',data:new TextEncoder().encode(code)},...F,...A.values()])};if(lost.size)console.warn('빠진 그림',lost.size)}}
  finally{stack=st;for(const x of[...outfits])off(x);for(const b of back)if(!b.it.gone)try{await wear(b.it,{keep:true,cfg:b.c})}catch(e){console.error(e)}sel=sel0;allRun=false;hide();frame();panel();drawAll();say('')}
  const N=$('allN');N.hidden=false;if(!out){N.textContent=allStop?'멈췄어요. 저장한 파일은 없어요.':'담을 수 있는 옷이 없었어요. 옷을 한 벌씩 입혀서 확인해 주세요.';return}
  if(!await giveU(out)){N.textContent='저장하지 못했어요. 다시 눌러주세요.';return}
- N.replaceChildren(el('p',{textContent:`${F.length}벌을 파일 하나에 담았어요 (${(out.data.size/1048576).toFixed(1)}MB)`}),el('p',{textContent:'안 맞던 옷은 몸에 자동으로 맞춘 상태로 저장했어요.'}),...(bad.length?[el('p',{textContent:`담지 못한 옷: ${bad.join(', ')}.`})]:[]),el('ol',{className:'steps'},...[['VRChat 아바타 프로젝트에 원래 아바타를 넣고 씬에 올려요. 옷 패키지는 따로 넣지 않아도 돼요. 옷이 쓰는 셰이더(lilToon 등)는 있어야 해요.'],...(TRIAL()?[['여러 벌을 메뉴에서 갈아입으려면 Pro 체험판도 넣어요. 1월 12일까지 무료예요. ',el('a',{href:TRIALURL,target:'_blank',rel:'noopener',textContent:'BOOTH에서 받기'})]]:[]),['방금 저장한 파일을 더블클릭해 넣어요.'],[TRIAL()?'유니티 위쪽 메뉴에서 Tools > Avatar Fitting Room Pro를 열고, 아바타와 옷을 골라 버튼을 눌러요.':'유니티 위쪽 메뉴에서 Tools > Avatar Fitting Room을 열고, 아바타와 옷을 골라 버튼을 눌러요.']].map(t=>el('li',{},...t))),el('p',{textContent:'무료 도구는 한 벌씩만 입힐 수 있어요.'}));N.scrollIntoView({block:'nearest'})})};
+ N.replaceChildren(el('p',{textContent:`${F.length}벌을 파일 하나에 담았어요 (${(out.data.size/1048576).toFixed(1)}MB)`}),el('p',{textContent:'안 맞던 옷은 몸에 자동으로 맞춘 상태로 저장했어요.'}),...(bad.length?[el('p',{textContent:`담지 못한 옷: ${bad.join(', ')}.`})]:[]),el('ol',{className:'steps'},...[['VRChat 아바타 프로젝트에 원래 아바타를 넣고 씬에 올려요. 옷 패키지는 따로 넣지 않아도 돼요. 옷이 쓰는 셰이더(lilToon 등)는 있어야 해요.'],...(TRIAL()?[['여러 벌을 메뉴에서 갈아입으려면 Pro 체험판도 넣어요. 1월 12일까지 무료예요. ',el('a',{href:TRIALURL,target:'_blank',rel:'noopener',textContent:'BOOTH에서 받기'})]]:PRO?[['여러 벌을 메뉴에서 갈아입으려면 유료 도구 Pro도 넣어요. ',el('a',{href:PROURL,target:'_blank',rel:'noopener',textContent:'BOOTH에서 보기'})]]:[]),['방금 저장한 파일을 더블클릭해 넣어요.'],[TRIAL()||PRO?'유니티 위쪽 메뉴에서 Tools > Avatar Fitting Room Pro를 열고, 아바타와 옷을 골라 버튼을 눌러요.':'유니티 위쪽 메뉴에서 Tools > Avatar Fitting Room을 열고, 아바타와 옷을 골라 버튼을 눌러요.']].map(t=>el('li',{},...t))),el('p',{textContent:'무료 도구는 한 벌씩만 입힐 수 있어요.'}));N.scrollIntoView({block:'nearest'})})};
 // 고른 화면을 한 장으로: 이름과 맞음 표시까지
 async function sheetAll(){const L=allList().filter(i=>lookOf(i)?.img).slice(0,40),n=Math.min(L.length,L.length>12?6:4),W=320,H=480,P=20,T=64,rows=Math.ceil(L.length/n),c=el('canvas',{width:P+n*(W+P),height:96+rows*(H+T+P)+20}),q=c.getContext('2d'),tr=window.tr||(t=>t),font='"Noto Sans KR","Noto Sans JP",sans-serif';q.fillStyle='#fafaf8';q.fillRect(0,0,c.width,c.height);q.fillStyle='#1f2621';q.font='700 34px '+font;q.fillText(title(avatar.item),P,62,c.width-P*2-260);q.font='400 22px '+font;q.textAlign='right';q.fillText(tr('아바타 피팅룸'),c.width-P,60);q.textAlign='left';
  for(let j=0;j<L.length;j++){const i=L[j],k=lookOf(i),x=P+j%n*(W+P),y=96+(j/n|0)*(H+T+P),im=new Image;im.src=k.img;await im.decode();q.drawImage(im,x,y,W,H);q.fillStyle='#1f2621';q.font='600 22px '+font;let n1=title(i);while(q.measureText(n1).width>W&&n1.length>4)n1=n1.replace(/…$/,'').slice(0,-1)+'…';q.fillText(n1,x,y+H+28);q.font='400 19px '+font;q.fillStyle='#5b655d';q.fillText(tr(GRADE[k.g][0]),x,y+H+54,W)}
